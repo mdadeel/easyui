@@ -5,19 +5,19 @@
       "$type": "color"
     },
     "surface": {
-      "$value": "#192720",
+      "$value": "#1d2822",
       "$type": "color"
     },
     "surface-raised": {
-      "$value": "#1f2f27",
+      "$value": "#26362e",
       "$type": "color"
     },
     "surface-overlay": {
-      "$value": "#24362d",
+      "$value": "#2c4036",
       "$type": "color"
     },
     "surface-floating": {
-      "$value": "#2a3e34",
+      "$value": "#31483d",
       "$type": "color"
     },
     "fg": {
@@ -29,15 +29,15 @@
       "$type": "color"
     },
     "border": {
-      "$value": "#304039",
+      "$value": "#51625a",
       "$type": "color"
     },
     "border-subtle": {
-      "$value": "#24322c",
+      "$value": "#3b4a43",
       "$type": "color"
     },
     "border-interactive": {
-      "$value": "#465a50",
+      "$value": "#62776c",
       "$type": "color"
     },
     "border-strong": {
@@ -45,7 +45,7 @@
       "$type": "color"
     },
     "hover": {
-      "$value": "#26382e",
+      "$value": "#2d3f35",
       "$type": "color"
     },
     "ring": {
@@ -65,7 +65,7 @@
       "$type": "color"
     },
     "danger": {
-      "$value": "#ff7980",
+      "$value": "#ff9297",
       "$type": "color"
     },
     "danger-fg": {
@@ -73,7 +73,7 @@
       "$type": "color"
     },
     "danger-hover": {
-      "$value": "#ff9a9e",
+      "$value": "#ffa8ad",
       "$type": "color"
     },
     "warning": {
@@ -91,19 +91,19 @@
   },
   "shadow": {
     "xs": {
-      "$value": "0 0 0 1px rgba(237, 244, 237, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35)",
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.05), 0 1px 2px rgba(5, 10, 8, 0.35)",
       "$type": "shadow"
     },
     "sm": {
-      "$value": "0 0 0 1px rgba(237, 244, 237, 0.06), 0 2px 6px rgba(0, 0, 0, 0.45)",
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.06), 0 2px 6px rgba(5, 10, 8, 0.45)",
       "$type": "shadow"
     },
     "md": {
-      "$value": "0 0 0 1px rgba(237, 244, 237, 0.08), 0 8px 20px -4px rgba(0, 0, 0, 0.55)",
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.08), 0 8px 20px -4px rgba(5, 10, 8, 0.55)",
       "$type": "shadow"
     },
     "lg": {
-      "$value": "0 0 0 1px rgba(237, 244, 237, 0.10), 0 16px 40px -6px rgba(0, 0, 0, 0.65)",
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.10), 0 16px 40px -6px rgba(5, 10, 8, 0.65)",
       "$type": "shadow"
     }
   }

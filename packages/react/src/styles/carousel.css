@@ -45,7 +45,7 @@
   height: 40px;
   border: 0;
   border-radius: var(--eui-radius-full);
-  background-color: var(--eui-color-bg);
+  background-color: var(--eui-color-surface-raised);
   color: var(--eui-color-fg);
   box-shadow: var(--eui-shadow-sm), 0 0 0 var(--eui-border-width) var(--eui-color-border-subtle);
   cursor: pointer;

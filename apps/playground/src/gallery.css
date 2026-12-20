@@ -8,8 +8,8 @@
    0. ROOT THEMING — Tokens are injected by packages/tokens/dist/tokens.css
    ========================================================================== */
 .discovery {
-  color-scheme: light;
-  min-height: 100vh;
+  color-scheme: light dark;
+  min-height: 100svh;
   background: var(--eui-color-bg);
   color: var(--eui-color-fg);
   font-family: var(--eui-font-sans);
@@ -197,7 +197,7 @@
 .app-layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  min-height: calc(100vh - 68px);
+  min-height: calc(100svh - 68px);
   gap: 0;
 }
 
@@ -219,7 +219,6 @@
 
 .sidebar-section {
   display: grid;
-  gap: 4px;
 }
 
 .side-heading {
@@ -229,7 +228,7 @@
   color: var(--eui-color-fg-muted);
   font-weight: 700;
   padding: 0 10px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   display: flex;
   justify-content: space-between;
 }
@@ -249,7 +248,7 @@
   border: 0;
   background: transparent;
   border-radius: var(--eui-radius-base);
-  padding: 10px;
+  padding: 12px 10px;
   color: var(--eui-color-fg-muted);
   text-align: left;
   font-weight: 550;
@@ -376,39 +375,13 @@
   max-width: 520px;
 }
 
-.hero-kicker,
-.section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #315f49;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.125em;
-  text-transform: uppercase;
-}
-
-.kicker-dot,
-.section-kicker span {
-  height: 6px;
-  width: 6px;
-  border-radius: 50%;
-  background: #b76b47;
-}
-
-.kicker-spark {
-  margin-left: 3px;
-  color: #b76b47;
-  font-size: 14px;
-}
-
 .hero h1 {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
   font-size: clamp(38px, 3.3vw, 50px);
   line-height: 1.02;
   letter-spacing: -0.035em;
-  margin: 16px 0 12px;
+  margin: 0 0 12px;
   color: #19261f;
 }
 
@@ -694,15 +667,11 @@
   flex-wrap: wrap;
 }
 
-.section-kicker {
-  color: var(--eui-color-fg-muted);
-}
-
 .collection h2 {
   font-size: clamp(22px, 3vw, 28px);
   letter-spacing: -0.02em;
   line-height: 1.2;
-  margin: 8px 0 6px;
+  margin: 0 0 6px;
   font-weight: 700;
 }
 
@@ -904,6 +873,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   align-items: start;
+  background: var(--eui-color-bg);
 }
 
 .gallery-card {
@@ -1286,6 +1256,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  padding: 24px;
 }
 
 .component-modal__preview {
@@ -1295,12 +1267,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px 32px;
-  background: var(--eui-color-surface);
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--eui-color-border-interactive) 45%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
+  background: var(--eui-color-bg);
   overflow: hidden;
 }
 
@@ -2374,8 +2341,7 @@
 /* No additional dark-mode overrides needed in this file. */
 
 .eui-root[data-theme="dark"] .card-stage,
-.eui-root[data-theme="dark"] .detail-preview,
-.eui-root[data-theme="dark"] .component-modal__preview {
+.eui-root[data-theme="dark"] .detail-preview {
   background-image: radial-gradient(
     color-mix(in oklab, var(--eui-color-border-interactive) 45%, transparent) 1px,
     transparent 1px

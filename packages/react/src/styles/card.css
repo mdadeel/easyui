@@ -8,7 +8,7 @@
   min-width: 0;
   padding: 20px;
   border-radius: min(calc(var(--eui-radius-base) * 1.5), 1rem);
-  background-color: var(--eui-color-bg);
+  background-color: var(--eui-color-surface-raised);
   color: var(--eui-color-fg);
   box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border);
 }

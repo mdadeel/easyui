@@ -75,7 +75,7 @@
 }
 
 .eui-button--secondary {
-  --eui-button-bg: var(--eui-color-bg);
+  --eui-button-bg: var(--eui-color-surface-raised);
   --eui-button-fg: var(--eui-color-fg);
   --eui-button-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border-subtle), var(--eui-shadow-xs);
 }
