@@ -40,7 +40,7 @@
   bottom: 0;
   background-color: var(--eui-color-accent);
   border-radius: inherit;
-  transition: width var(--eui-duration-base) var(--eui-easing-out);
+  transition: width var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

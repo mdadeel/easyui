@@ -1,5 +1,10 @@
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+} from "react";
 import { cn } from "../../lib/cn";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
@@ -7,6 +12,17 @@ type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "cla
 };
 
 /** Hairline divider. Decorative by default, so it is not announced to screen readers. */
-export function Separator({ className, ...props }: StaticClass<typeof BaseSeparator>) {
-  return <BaseSeparator className={cn("eui-separator", className)} {...props} />;
-}
+export const Separator = forwardRef<
+  ComponentRef<typeof BaseSeparator>,
+  StaticClass<typeof BaseSeparator>
+>(function Separator({ className, ...props }, ref) {
+  return (
+    <BaseSeparator
+      ref={ref}
+      data-slot="separator"
+      className={cn("eui-separator", className)}
+      {...props}
+    />
+  );
+});
+Separator.displayName = "Separator";

@@ -55,7 +55,7 @@ function Toaster() {
   const root = useEasyUIRoot();
   return (
     <BaseToast.Portal container={root ?? undefined}>
-      <BaseToast.Viewport className="eui-toast-viewport">
+      <BaseToast.Viewport data-slot="toast-viewport" className="eui-toast-viewport">
         {toasts.map((item) => (
           <BaseToast.Root
             key={item.id}
@@ -63,17 +63,23 @@ function Toaster() {
             // A toast is a non-blocking status message, not a dialog. Base UI defaults to
             // role="dialog", which would make screen readers switch into dialog mode.
             role="status"
+            data-slot="toast"
+            data-type={item.type ?? "default"}
             className={cn("eui-toast", `eui-toast--${item.type ?? "default"}`)}
           >
-            <BaseToast.Content className="eui-toast__content">
-              <BaseToast.Title className="eui-toast__title" />
+            <BaseToast.Content data-slot="toast-content" className="eui-toast__content">
+              <BaseToast.Title data-slot="toast-title" className="eui-toast__title" />
               {item.description ? (
-                <BaseToast.Description className="eui-toast__description" />
+                <BaseToast.Description
+                  data-slot="toast-description"
+                  className="eui-toast__description"
+                />
               ) : null}
             </BaseToast.Content>
             {/* Base UI hides the close button while the stack is collapsed, which would
                 hide the only dismiss control from screen readers. Keep it announced. */}
             <BaseToast.Close
+              data-slot="toast-close"
               className="eui-toast__close"
               aria-label="Dismiss notification"
               aria-hidden={false}

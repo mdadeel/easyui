@@ -6,7 +6,7 @@
   height: 1em;
   border-radius: var(--eui-radius-sm);
   background-color: var(--eui-color-hover);
-  animation: eui-skeleton-pulse 1.6s var(--eui-easing-out) infinite;
+  animation: eui-skeleton-pulse 1.6s var(--eui-ease-out) infinite;
 }
 
 @keyframes eui-skeleton-pulse {

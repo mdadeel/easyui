@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { cn } from "../../lib/cn";
 
 export interface LabelProps extends ComponentPropsWithoutRef<"label"> {
@@ -7,9 +7,12 @@ export interface LabelProps extends ComponentPropsWithoutRef<"label"> {
 }
 
 /** Standalone label for controls that are not inside a <Field>. Use Field when you can. */
-export function Label({ required, className, children, ...props }: LabelProps) {
+export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
+  { required, className, children, ...props },
+  ref,
+) {
   return (
-    <label className={cn("eui-label", className)} {...props}>
+    <label ref={ref} data-slot="label" className={cn("eui-label", className)} {...props}>
       {children}
       {required ? (
         <span className="eui-label__required" aria-hidden="true">
@@ -18,4 +21,6 @@ export function Label({ required, className, children, ...props }: LabelProps) {
       ) : null}
     </label>
   );
-}
+});
+
+Label.displayName = "Label";

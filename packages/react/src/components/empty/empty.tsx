@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 export interface EmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
@@ -11,13 +11,31 @@ export interface EmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "title
 }
 
 /** Placeholder for a view with no content yet. Give it one clear next step. */
-export function Empty({ icon, title, description, action, className, ...props }: EmptyProps) {
+export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
+  { icon, title, description, action, className, ...props },
+  ref,
+) {
   return (
-    <div className={cn("eui-empty", className)} {...props}>
-      {icon ? <div className="eui-empty__icon">{icon}</div> : null}
-      <p className="eui-empty__title">{title}</p>
-      {description ? <p className="eui-empty__description">{description}</p> : null}
-      {action ? <div className="eui-empty__action">{action}</div> : null}
+    <div ref={ref} data-slot="empty" className={cn("eui-empty", className)} {...props}>
+      {icon ? (
+        <div data-slot="empty-icon" className="eui-empty__icon">
+          {icon}
+        </div>
+      ) : null}
+      <p data-slot="empty-title" className="eui-empty__title">
+        {title}
+      </p>
+      {description ? (
+        <p data-slot="empty-description" className="eui-empty__description">
+          {description}
+        </p>
+      ) : null}
+      {action ? (
+        <div data-slot="empty-action" className="eui-empty__action">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
-}
+});
+Empty.displayName = "Empty";

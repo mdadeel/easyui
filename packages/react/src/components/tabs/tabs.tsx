@@ -1,5 +1,10 @@
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+} from "react";
 import { cn } from "../../lib/cn";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
@@ -19,16 +24,55 @@ type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "cla
  *   <TabsPanel value="members">…</TabsPanel>
  * </Tabs>
  */
-export const Tabs = BaseTabs.Root;
+export const Tabs = forwardRef<
+  ComponentRef<typeof BaseTabs.Root>,
+  StaticClass<typeof BaseTabs.Root>
+>(function Tabs(props, ref) {
+  return <BaseTabs.Root ref={ref} data-slot="tabs" {...props} />;
+});
+Tabs.displayName = "Tabs";
 
-export function TabsList({ className, ...props }: StaticClass<typeof BaseTabs.List>) {
-  return <BaseTabs.List className={cn("eui-tabs__list", className)} {...props} />;
-}
+export const TabsList = forwardRef<
+  ComponentRef<typeof BaseTabs.List>,
+  StaticClass<typeof BaseTabs.List>
+>(function TabsList({ className, ...props }, ref) {
+  return (
+    <BaseTabs.List
+      ref={ref}
+      data-slot="tabs-list"
+      className={cn("eui-tabs__list", className)}
+      {...props}
+    />
+  );
+});
+TabsList.displayName = "TabsList";
 
-export function TabsTab({ className, ...props }: StaticClass<typeof BaseTabs.Tab>) {
-  return <BaseTabs.Tab className={cn("eui-tabs__tab", className)} {...props} />;
-}
+export const TabsTab = forwardRef<
+  ComponentRef<typeof BaseTabs.Tab>,
+  StaticClass<typeof BaseTabs.Tab>
+>(function TabsTab({ className, ...props }, ref) {
+  return (
+    <BaseTabs.Tab
+      ref={ref}
+      data-slot="tabs-tab"
+      className={cn("eui-tabs__tab", className)}
+      {...props}
+    />
+  );
+});
+TabsTab.displayName = "TabsTab";
 
-export function TabsPanel({ className, ...props }: StaticClass<typeof BaseTabs.Panel>) {
-  return <BaseTabs.Panel className={cn("eui-tabs__panel", className)} {...props} />;
-}
+export const TabsPanel = forwardRef<
+  ComponentRef<typeof BaseTabs.Panel>,
+  StaticClass<typeof BaseTabs.Panel>
+>(function TabsPanel({ className, ...props }, ref) {
+  return (
+    <BaseTabs.Panel
+      ref={ref}
+      data-slot="tabs-panel"
+      className={cn("eui-tabs__panel", className)}
+      {...props}
+    />
+  );
+});
+TabsPanel.displayName = "TabsPanel";

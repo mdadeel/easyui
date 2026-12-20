@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, forwardRef, useContext, useId, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 interface FieldContextValue {
@@ -10,7 +10,7 @@ interface FieldContextValue {
 
 const FieldContext = createContext<FieldContextValue | null>(null);
 
-/** @internal Used by Input to wire label, description, and error ids. */
+/** @internal Used by form controls to wire label, description, and error ids. */
 export function useFieldContext(): FieldContextValue | null {
   return useContext(FieldContext);
 }
@@ -32,16 +32,10 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
  * Groups a label, control, description, and error so the accessibility wiring
  * (for/id, aria-describedby, aria-invalid) is correct by default.
  */
-export function Field({
-  label,
-  description,
-  error,
-  invalid,
-  id,
-  className,
-  children,
-  ...rest
-}: FieldProps) {
+export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
+  { label, description, error, invalid, id, className, children, ...rest },
+  ref,
+) {
   const generated = useId();
   const baseId = id ?? `eui-field-${generated.replace(/:/g, "")}`;
   const hasError = error !== undefined && error !== null && error !== false && error !== "";
@@ -56,24 +50,41 @@ export function Field({
 
   return (
     <FieldContext.Provider value={value}>
-      <div className={cn("eui-field", className)} {...rest}>
+      <div
+        ref={ref}
+        data-slot="field"
+        data-invalid={value.invalid || undefined}
+        className={cn("eui-field", className)}
+        {...rest}
+      >
         {label ? (
-          <label className="eui-field__label" htmlFor={baseId}>
+          <label data-slot="field-label" className="eui-field__label" htmlFor={baseId}>
             {label}
           </label>
         ) : null}
         {children}
         {description ? (
-          <p id={value.descriptionId} className="eui-field__description">
+          <p
+            id={value.descriptionId}
+            data-slot="field-description"
+            className="eui-field__description"
+          >
             {description}
           </p>
         ) : null}
         {hasError ? (
-          <p id={value.errorId} className="eui-field__error" role="alert">
+          <p
+            id={value.errorId}
+            data-slot="field-error"
+            className="eui-field__error"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
       </div>
     </FieldContext.Provider>
   );
-}
+});
+
+Field.displayName = "Field";

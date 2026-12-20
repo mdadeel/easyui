@@ -65,6 +65,26 @@ describe("Button", () => {
     const ref = createRef<HTMLButtonElement>();
     render(<Button ref={ref}>Ref</Button>);
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
+    expect(ref.current).toHaveAttribute("data-slot", "button");
+  });
+
+  it("supports Base UI render prop polymorphism", () => {
+    const ref = createRef<HTMLAnchorElement>();
+    render(
+      <Button
+        ref={ref as unknown as React.Ref<HTMLButtonElement>}
+        variant="secondary"
+        render={<a href="/docs" aria-label="Docs" />}
+      >
+        Docs
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Docs" });
+    expect(link).toHaveAttribute("href", "/docs");
+    expect(link).not.toHaveAttribute("type");
+    expect(link).toHaveClass("eui-button", "eui-button--secondary", "eui-button--md");
+    expect(link).toHaveAttribute("data-slot", "button");
+    expect(ref.current).toBeInstanceOf(HTMLAnchorElement);
   });
 
   it("merges custom className with component classes", () => {

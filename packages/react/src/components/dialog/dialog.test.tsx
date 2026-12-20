@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
+import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { Button } from "../button/button";
 import { EasyUIProvider } from "../../provider/easyui-provider";
@@ -90,5 +91,39 @@ describe("Dialog", () => {
     const dialog = await screen.findByRole("dialog");
     const results = await axe.run(dialog, { rules: { "color-contrast": { enabled: false } } });
     expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("forwards refs and sets data-slot attributes", async () => {
+    const user = userEvent.setup();
+    const triggerRef = createRef<HTMLButtonElement>();
+    const contentRef = createRef<HTMLDivElement>();
+    const titleRef = createRef<HTMLHeadingElement>();
+    const footerRef = createRef<HTMLDivElement>();
+
+    render(
+      <Dialog>
+        <DialogTrigger ref={triggerRef}>Open</DialogTrigger>
+        <DialogContent ref={contentRef}>
+          <DialogTitle ref={titleRef}>Title</DialogTitle>
+          <DialogDescription>Desc</DialogDescription>
+          <DialogFooter ref={footerRef}>
+            <DialogClose>Close</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(triggerRef.current).toBeInstanceOf(HTMLButtonElement);
+    expect(triggerRef.current).toHaveAttribute("data-slot", "dialog-trigger");
+
+    await user.click(triggerRef.current!);
+    await screen.findByRole("dialog");
+
+    expect(contentRef.current).toBeInstanceOf(HTMLDivElement);
+    expect(contentRef.current).toHaveAttribute("data-slot", "dialog-content");
+    expect(titleRef.current).toBeInstanceOf(HTMLHeadingElement);
+    expect(titleRef.current).toHaveAttribute("data-slot", "dialog-title");
+    expect(footerRef.current).toBeInstanceOf(HTMLDivElement);
+    expect(footerRef.current).toHaveAttribute("data-slot", "dialog-footer");
   });
 });

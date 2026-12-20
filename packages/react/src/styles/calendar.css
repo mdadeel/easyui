@@ -1,0 +1,192 @@
+/* Calendar. Single-month grid with weekday header, prev/next navigation, and day cells. */
+
+.eui-calendar {
+  --eui-calendar-gap: 4px;
+  --eui-calendar-cell: 40px;
+  --eui-calendar-fs: 14px;
+  --eui-calendar-header-h: 48px;
+
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--eui-color-surface-raised);
+  border: 1px solid var(--eui-color-border);
+  border-radius: var(--eui-radius-lg);
+  box-shadow: var(--eui-shadow-sm);
+  font-family: var(--eui-font-sans);
+  font-size: var(--eui-calendar-fs);
+  color: var(--eui-color-fg);
+  width: fit-content;
+}
+
+.eui-calendar[data-disabled] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.eui-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--eui-calendar-header-h);
+}
+
+.eui-calendar__title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--eui-color-fg);
+  white-space: nowrap;
+}
+
+.eui-calendar__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--eui-radius-base);
+  background-color: transparent;
+  color: var(--eui-color-fg);
+  cursor: pointer;
+  transition:
+    background-color var(--eui-duration-fast) var(--eui-ease-out),
+    color var(--eui-duration-fast) var(--eui-ease-out);
+}
+
+@media (hover: hover) {
+  .eui-calendar__nav:hover:not(:disabled) {
+    background-color: var(--eui-color-hover);
+  }
+}
+
+.eui-calendar__nav:focus-visible {
+  outline: 2px solid var(--eui-color-ring);
+  outline-offset: 2px;
+}
+
+.eui-calendar__nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.eui-calendar__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.eui-calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, var(--eui-calendar-cell));
+  gap: var(--eui-calendar-gap);
+  margin-bottom: 4px;
+}
+
+.eui-calendar__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--eui-color-fg-muted);
+}
+
+.eui-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--eui-calendar-cell));
+  gap: var(--eui-calendar-gap);
+}
+
+.eui-calendar__cell {
+  /* empty placeholder for leading/trailing cells */
+}
+
+.eui-calendar__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--eui-calendar-cell);
+  height: var(--eui-calendar-cell);
+  border: 0;
+  border-radius: var(--eui-radius-base);
+  background-color: transparent;
+  color: var(--eui-color-fg);
+  font-family: inherit;
+  font-size: var(--eui-calendar-fs);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--eui-duration-fast) var(--eui-ease-out),
+    color var(--eui-duration-fast) var(--eui-ease-out);
+}
+
+@media (hover: hover) {
+  .eui-calendar__day:hover:not(:disabled):not(.eui-calendar__day--selected) {
+    background-color: var(--eui-color-hover);
+  }
+}
+
+.eui-calendar__day:focus-visible {
+  outline: 2px solid var(--eui-color-ring);
+  outline-offset: 2px;
+}
+
+.eui-calendar__day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: transparent;
+  color: var(--eui-color-fg-muted);
+}
+
+.eui-calendar__day--selected {
+  background-color: var(--eui-color-accent);
+  color: var(--eui-color-accent-fg);
+}
+
+@media (hover: hover) {
+  .eui-calendar__day--selected:hover:not(:disabled) {
+    background-color: var(--eui-color-accent-hover);
+  }
+}
+
+.eui-calendar__day--today:not(.eui-calendar__day--selected) {
+  position: relative;
+}
+
+.eui-calendar__day--today:not(.eui-calendar__day--selected)::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--eui-color-accent);
+}
+
+.eui-calendar__day--out-of-month {
+  color: var(--eui-color-fg-muted);
+  opacity: 0.5;
+}
+
+.eui-calendar__day--disabled,
+.eui-calendar__day--out-of-month:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  color: var(--eui-color-fg-muted);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .eui-calendar__day,
+  .eui-calendar__nav {
+    transition: none;
+  }
+}

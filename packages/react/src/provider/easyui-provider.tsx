@@ -1,4 +1,14 @@
-import { createContext, useContext, useMemo, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import {
+  createContext,
+  forwardRef,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import { cn } from "../lib/cn";
 import { getAccentPalette, isHexColor } from "../lib/color";
 
@@ -48,28 +58,50 @@ export function useEasyUIRoot(): HTMLElement | null {
  * Portaled overlays (dialogs, selects) are mounted inside the provider too,
  * so they keep the same theme.
  */
-export function EasyUIProvider({
-  accent,
-  radius,
-  fontFamily,
-  theme,
-  className,
-  style,
-  children,
-  ...rest
-}: EasyUIProviderProps) {
+export const EasyUIProvider = forwardRef<HTMLDivElement, EasyUIProviderProps>(function EasyUIProvider(
+  {
+    accent,
+    radius,
+    fontFamily,
+    theme,
+    className,
+    style,
+    children,
+    ...rest
+  },
+  ref,
+) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+
+  const mergedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setRoot(node);
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
 
   const vars = useMemo(() => {
     const v: Record<string, string> = {};
     if (accent !== undefined) {
       if (!isHexColor(accent)) {
-        throw new Error(`EasyUIProvider: accent "${accent}" must be a hex color (#rgb or #rrggbb).`);
+        const env = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV;
+        if (env !== "production") {
+          console.warn(
+            `EasyUIProvider: accent "${accent}" is not a valid hex color (#rgb or #rrggbb). Falling back to the default theme accent.`,
+          );
+        }
+      } else {
+        const palette = getAccentPalette(accent);
+        v["--eui-color-accent"] = palette.accent;
+        v["--eui-color-accent-fg"] = palette.accentForeground;
+        v["--eui-color-accent-hover"] = palette.accentHover;
+        v["--eui-color-ring"] = palette.accent;
       }
-      const palette = getAccentPalette(accent);
-      v["--eui-color-accent"] = palette.accent;
-      v["--eui-color-accent-fg"] = palette.accentForeground;
-      v["--eui-color-accent-hover"] = palette.accentHover;
     }
     if (radius !== undefined) {
       v["--eui-radius-base"] = RADIUS[radius];
@@ -84,7 +116,7 @@ export function EasyUIProvider({
     <EasyUIRootContext.Provider value={root}>
       <div
         {...rest}
-        ref={setRoot}
+        ref={mergedRef}
         className={cn("eui-root", className)}
         data-theme={theme}
         style={{ ...vars, ...style } as CSSProperties}
@@ -93,4 +125,4 @@ export function EasyUIProvider({
       </div>
     </EasyUIRootContext.Provider>
   );
-}
+});

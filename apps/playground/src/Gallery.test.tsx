@@ -21,13 +21,13 @@ describe("component discovery", () => {
     render(<Gallery />);
     const search = screen.getByRole("textbox", { name: "Search components" });
     await user.type(search, "dialog");
-    expect(screen.getByRole("heading", { name: /Alert dialog/ })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /^Button/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Alert dialog — open details" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /^Button — / })).not.toBeInTheDocument();
     await user.clear(search);
     await user.type(search, "not-a-component");
     expect(screen.getByText("Nothing here just yet")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Explore all components/ }));
-    expect(screen.getByRole("heading", { name: /^Button/ })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: /^Button — / })).toBeInTheDocument();
   });
 
   it("persists saved examples and makes them accessible from the collection", async () => {
@@ -38,8 +38,8 @@ describe("component discovery", () => {
     unmount();
     render(<Gallery />);
     await user.click(screen.getByRole("button", { name: /Saved \(1\)/ }));
-    expect(screen.getByRole("heading", { name: /Button/ })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /^Card/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("article", { name: /^Button — / })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /^Card — / })).not.toBeInTheDocument();
   });
 
   it("renders a clean component URL with a crawlable details link", () => {
@@ -49,10 +49,12 @@ describe("component discovery", () => {
     expect(screen.getByRole("link", { name: /Read the setup guide/ })).toHaveAttribute("href", "/getting-started/");
   });
 
-  it("provides component links directly in the collection", () => {
+  it("keeps cards keyboard-focusable with a clear open-details label", () => {
     render(<Gallery />);
-    const card = screen.getByRole("heading", { name: /^Button/ }).closest("article")!;
-    expect(within(card).getByRole("link", { name: "Button details" })).toHaveAttribute("href", "/components/button/");
+    const card = screen.getByRole("article", { name: "Button — open details" });
+    expect(card).toHaveAttribute("tabindex", "0");
+    const trigger = screen.getByRole("button", { name: "Save Button to favorites" });
+    expect(trigger.closest(".gallery-card")).toBe(card);
   });
 
   it("provides verified API guidance, states and related component links", () => {
@@ -69,7 +71,7 @@ describe("component discovery", () => {
   it("offers minimal usage while preserving the full live example and copy", async () => {
     const user = userEvent.setup();
     render(<Gallery />);
-    await user.click(screen.getByRole("button", { name: "View Button code" }));
+    await user.click(screen.getByRole("article", { name: "Button — open details" }));
     const dialog = await screen.findByRole("dialog", { name: "Button" });
     const code = within(dialog).getByLabelText("Button example source");
     expect(code).toHaveTextContent("Learn more");
@@ -101,7 +103,7 @@ describe("component discovery", () => {
   it("opens code in a dialog without replacing the gallery and restores focus on close", async () => {
     const user = userEvent.setup();
     render(<Gallery />);
-    const trigger = screen.getByRole("button", { name: "View Button code" });
+    const trigger = screen.getByRole("article", { name: "Button — open details" });
     await user.click(trigger);
     const dialog = await screen.findByRole("dialog", { name: "Button" });
     expect(within(dialog).getByLabelText("Button example source")).toHaveTextContent('import { Button }');
@@ -116,10 +118,10 @@ describe("component discovery", () => {
   it("keeps live previews separate from card actions and does not duplicate form ids in the dialog", async () => {
     const user = userEvent.setup();
     render(<Gallery />);
-    const card = screen.getByRole("heading", { name: /Textarea/ }).closest("article")!;
+    const card = screen.getByRole("article", { name: "Textarea — open details" });
     const preview = card.querySelector(".stage-content")!;
     expect(within(preview as HTMLElement).queryByRole("button", { name: /View Textarea code/ })).not.toBeInTheDocument();
-    await user.click(within(card).getByRole("button", { name: "View Textarea code" }));
+    await user.click(card);
     const dialog = await screen.findByRole("dialog", { name: "Textarea" });
     await user.click(within(dialog).getByRole("button", { name: "Preview" }));
     const input = within(dialog).getByLabelText("Message");
@@ -133,9 +135,9 @@ describe("component discovery", () => {
     render(<Gallery />);
     const filters = screen.getByLabelText("Component categories");
     await user.click(within(filters).getByRole("button", { name: "Patterns" }));
-    expect(screen.getByRole("heading", { name: /Project overview/ })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /^Button/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "View Project overview code" }));
+    expect(screen.getByRole("article", { name: /Project overview — / })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: /^Button — / })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("article", { name: "Project overview — open details" }));
     const dialog = await screen.findByRole("dialog", { name: "Project overview" });
     expect(within(dialog).getByLabelText("Project overview example source")).toHaveTextContent("Project progress");
   });
@@ -170,5 +172,29 @@ describe("component discovery", () => {
     await user.click(screen.getByRole("button", { name: "Copy code" }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('TabsTab value="activity"'));
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+  });
+
+  it("provides a component quick switcher on detail pages and reserves ↗ for external links", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Gallery />);
+    for (const link of screen.getAllByRole("link")) {
+      const href = link.getAttribute("href") ?? "";
+      if (href.startsWith("/")) {
+        expect(link.textContent).not.toContain("↗");
+      }
+    }
+    unmount();
+    window.history.replaceState(null, "", "/components/button/");
+    render(<Gallery />);
+    const switcher = screen.getByRole("combobox", { name: "Switch component" });
+    expect(switcher).toHaveTextContent("Button");
+    await user.click(switcher);
+    expect(await screen.findByRole("option", { name: "Toggle" })).toBeInTheDocument();
+    for (const link of screen.getAllByRole("link")) {
+      const href = link.getAttribute("href") ?? "";
+      if (href.startsWith("/")) {
+        expect(link.textContent).not.toContain("↗");
+      }
+    }
   });
 });

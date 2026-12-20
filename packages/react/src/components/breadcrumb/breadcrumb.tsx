@@ -1,40 +1,104 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** Location trail. Mark the last item with `BreadcrumbCurrent` so it is announced as the current page. */
-export function Breadcrumb({ className, ...props }: ComponentPropsWithoutRef<"nav">) {
-  return <nav aria-label="Breadcrumb" className={cn("eui-breadcrumb", className)} {...props} />;
-}
+export const Breadcrumb = forwardRef<HTMLElement, ComponentPropsWithoutRef<"nav">>(
+  function Breadcrumb({ className, ...props }, ref) {
+    return (
+      <nav
+        ref={ref}
+        aria-label="Breadcrumb"
+        data-slot="breadcrumb"
+        className={cn("eui-breadcrumb", className)}
+        {...props}
+      />
+    );
+  },
+);
+Breadcrumb.displayName = "Breadcrumb";
 
-export function BreadcrumbList({ className, ...props }: ComponentPropsWithoutRef<"ol">) {
-  return <ol className={cn("eui-breadcrumb__list", className)} {...props} />;
-}
+export const BreadcrumbList = forwardRef<HTMLOListElement, ComponentPropsWithoutRef<"ol">>(
+  function BreadcrumbList({ className, ...props }, ref) {
+    return (
+      <ol
+        ref={ref}
+        data-slot="breadcrumb-list"
+        className={cn("eui-breadcrumb__list", className)}
+        {...props}
+      />
+    );
+  },
+);
+BreadcrumbList.displayName = "BreadcrumbList";
 
-export function BreadcrumbItem({ className, ...props }: ComponentPropsWithoutRef<"li">) {
-  return <li className={cn("eui-breadcrumb__item", className)} {...props} />;
-}
+export const BreadcrumbItem = forwardRef<HTMLLIElement, ComponentPropsWithoutRef<"li">>(
+  function BreadcrumbItem({ className, ...props }, ref) {
+    return (
+      <li
+        ref={ref}
+        data-slot="breadcrumb-item"
+        className={cn("eui-breadcrumb__item", className)}
+        {...props}
+      />
+    );
+  },
+);
+BreadcrumbItem.displayName = "BreadcrumbItem";
 
-export function BreadcrumbLink({ className, children, ...props }: ComponentPropsWithoutRef<"a">) {
-  return <a className={cn("eui-breadcrumb__link", className)} {...props}>{children}</a>;
-}
+export type BreadcrumbLinkProps = useRender.ComponentProps<"a">;
 
-export function BreadcrumbCurrent({
-  className,
-  children,
-  ...props
-}: ComponentPropsWithoutRef<"span"> & { children?: ReactNode }) {
+export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
+  function BreadcrumbLink({ render, className, ...props }, ref) {
+    return useRender({
+      defaultTagName: "a",
+      render,
+      ref,
+      props: mergeProps<"a">(
+        {
+          className: cn("eui-breadcrumb__link", className),
+          ...({ "data-slot": "breadcrumb-link" } as Record<string, unknown>),
+        },
+        props,
+      ),
+    });
+  },
+);
+BreadcrumbLink.displayName = "BreadcrumbLink";
+
+export const BreadcrumbCurrent = forwardRef<
+  HTMLSpanElement,
+  ComponentPropsWithoutRef<"span"> & { children?: ReactNode }
+>(function BreadcrumbCurrent({ className, children, ...props }, ref) {
   return (
-    <span aria-current="page" className={cn("eui-breadcrumb__current", className)} {...props}>
+    <span
+      ref={ref}
+      aria-current="page"
+      data-slot="breadcrumb-current"
+      className={cn("eui-breadcrumb__current", className)}
+      {...props}
+    >
       {children}
     </span>
   );
-}
+});
+BreadcrumbCurrent.displayName = "BreadcrumbCurrent";
 
 /** Decorative divider between items. Hidden from assistive tech. */
-export function BreadcrumbSeparator() {
-  return (
-    <span className="eui-breadcrumb__separator" aria-hidden="true">
-      /
-    </span>
-  );
-}
+export const BreadcrumbSeparator = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(
+  function BreadcrumbSeparator({ className, children = "/", ...props }, ref) {
+    return (
+      <span
+        ref={ref}
+        data-slot="breadcrumb-separator"
+        className={cn("eui-breadcrumb__separator", className)}
+        aria-hidden="true"
+        {...props}
+      >
+        {children}
+      </span>
+    );
+  },
+);
+BreadcrumbSeparator.displayName = "BreadcrumbSeparator";

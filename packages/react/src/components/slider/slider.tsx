@@ -1,41 +1,75 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ComponentRef, type ElementType } from "react";
 import { cn } from "../../lib/cn";
+import { useFieldContext } from "../field/field";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
   className?: string;
 };
 
 export interface SliderProps extends StaticClass<typeof BaseSlider.Root> {
-  /** Visible label and accessible name for the slider thumb. */
+  /** Visible label and accessible name for the slider thumb(s). */
   label?: string;
   /** Show the current value next to the label. */
   showValue?: boolean;
+  /** Marks the slider invalid. Inside a Field, this is inherited. */
+  invalid?: boolean;
 }
 
 /**
- * Pick a number inside a range. Arrow keys, Page Up/Down, Home, and End work on
- * the thumb. Pass `value` and `onValueChange` to control it.
+ * Pick a number or range inside bounds. Arrow keys, Page Up/Down, Home, and End work on
+ * each thumb. Pass `value` / `defaultValue` as an array for multi-thumb range sliders.
  */
-export function Slider({ label, showValue = false, className, ...props }: SliderProps) {
-  return (
-    <BaseSlider.Root className={cn("eui-slider", className)} {...props}>
-      {label || showValue ? (
-        <div className="eui-slider__meta">
-          {label ? (
-            <BaseSlider.Label className="eui-slider__label">
-              {label}
-            </BaseSlider.Label>
-          ) : null}
-          {showValue ? <BaseSlider.Value className="eui-slider__value" /> : null}
-        </div>
-      ) : null}
-      <BaseSlider.Control className="eui-slider__control">
-        <BaseSlider.Track className="eui-slider__track">
-          <BaseSlider.Indicator className="eui-slider__indicator" />
-        </BaseSlider.Track>
-        <BaseSlider.Thumb className="eui-slider__thumb" aria-label={label} />
-      </BaseSlider.Control>
-    </BaseSlider.Root>
-  );
-}
+export const Slider = forwardRef<ComponentRef<typeof BaseSlider.Root>, SliderProps>(
+  function Slider({ label, showValue = false, invalid, className, id, children, ...props }, ref) {
+    const field = useFieldContext();
+    const isInvalid = invalid ?? field?.invalid ?? false;
+    const describedBy =
+      [props["aria-describedby"], field?.descriptionId, field?.errorId].filter(Boolean).join(" ") ||
+      undefined;
+
+    const values = props.value ?? props.defaultValue;
+    const thumbCount = Array.isArray(values) ? Math.max(1, values.length) : 1;
+
+    return (
+      <BaseSlider.Root
+        ref={ref}
+        id={id ?? field?.id}
+        data-slot="slider"
+        data-invalid={isInvalid || undefined}
+        className={cn("eui-slider", className)}
+        {...props}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedBy}
+      >
+        {label || showValue ? (
+          <div data-slot="slider-meta" className="eui-slider__meta">
+            {label ? (
+              <BaseSlider.Label data-slot="slider-label" className="eui-slider__label">
+                {label}
+              </BaseSlider.Label>
+            ) : null}
+            {showValue ? <BaseSlider.Value data-slot="slider-value" className="eui-slider__value" /> : null}
+          </div>
+        ) : null}
+        <BaseSlider.Control data-slot="slider-control" className="eui-slider__control">
+          <BaseSlider.Track data-slot="slider-track" className="eui-slider__track">
+            <BaseSlider.Indicator data-slot="slider-indicator" className="eui-slider__indicator" />
+          </BaseSlider.Track>
+          {children ??
+            Array.from({ length: thumbCount }, (_, i) => (
+              <BaseSlider.Thumb
+                key={i}
+                index={thumbCount > 1 ? i : undefined}
+                data-slot="slider-thumb"
+                className="eui-slider__thumb"
+                aria-label={thumbCount > 1 && label ? `${label} (${i + 1})` : label}
+              />
+            ))}
+        </BaseSlider.Control>
+      </BaseSlider.Root>
+    );
+  },
+);
+
+Slider.displayName = "Slider";

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
@@ -46,7 +46,9 @@ describe("DropdownMenu", () => {
     render(<Actions />);
     await user.click(screen.getByRole("button", { name: "More" }));
     const first = await screen.findByRole("menuitem", { name: "Rename" });
-    first.focus();
+    act(() => {
+      first.focus();
+    });
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
   });
@@ -67,6 +69,7 @@ describe("DropdownMenu", () => {
     render(<Actions />);
     await user.click(screen.getByRole("button", { name: "More" }));
     await screen.findByRole("menu");
+    await act(async () => {});
     const results = await axe.run(document.body, {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
     });

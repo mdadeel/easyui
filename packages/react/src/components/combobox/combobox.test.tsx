@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -67,6 +68,51 @@ describe("Combobox", () => {
   it("marks the input invalid when the field is invalid", () => {
     render(<TeamPicker invalid />);
     expect(screen.getByRole("combobox", { name: "Team" })).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("preserves caller aria-describedby alongside Field ids, supports size, and forwards refs", async () => {
+    const user = userEvent.setup();
+    const inputRef = createRef<HTMLInputElement>();
+    const contentRef = createRef<HTMLDivElement>();
+    render(
+      <EasyUIProvider>
+        <p id="extra-help">Extra hint.</p>
+        <Combobox items={TEAMS} itemToStringLabel={(t: { label: string }) => t.label}>
+          <Field label="Team" description="Pick one." error="Required.">
+            <ComboboxInput ref={inputRef} size="lg" aria-describedby="extra-help" />
+          </Field>
+          <ComboboxContent ref={contentRef} side="top" align="start" sideOffset={8}>
+            <ComboboxList>
+              {(team: { value: string; label: string }) => (
+                <ComboboxItem key={team.value} value={team}>
+                  {team.label}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </EasyUIProvider>,
+    );
+    const input = screen.getByRole("combobox", { name: "Team" });
+    expect(inputRef.current).toBeInstanceOf(HTMLInputElement);
+    expect(input).toHaveClass("eui-input--lg");
+    expect(input).toHaveAttribute("data-size", "lg");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription("Extra hint. Pick one. Required.");
+    await user.click(input);
+    await screen.findByRole("listbox");
+    expect(contentRef.current).toHaveAttribute("data-slot", "combobox-content");
+  });
+
+  it("supports keyboard navigation and selection", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<TeamPicker onValueChange={onValueChange} />);
+    const input = screen.getByRole("combobox", { name: "Team" });
+    await user.click(input);
+    await screen.findByRole("listbox");
+    await user.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(onValueChange).toHaveBeenCalled());
   });
 
   it("has no axe violations", async () => {

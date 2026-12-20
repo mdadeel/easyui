@@ -6,4 +6,11 @@
   padding: 8px 12px;
   line-height: 1.5;
   resize: vertical;
+  transition: box-shadow var(--eui-duration-fast) var(--eui-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-textarea {
+    transition: none;
+  }
 }

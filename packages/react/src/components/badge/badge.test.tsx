@@ -1,17 +1,41 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import { Badge } from "./badge";
 
 describe("Badge", () => {
-  it("renders the variant class and text", () => {
-    render(<Badge variant="accent">New</Badge>);
-    expect(screen.getByText("New")).toHaveClass("eui-badge", "eui-badge--accent");
+  it("renders the variant class, data attributes, and forwards ref", () => {
+    const ref = createRef<HTMLSpanElement>();
+    render(
+      <Badge ref={ref} variant="accent">
+        New
+      </Badge>,
+    );
+    const badge = screen.getByText("New");
+    expect(badge).toHaveClass("eui-badge", "eui-badge--accent");
+    expect(badge).toHaveAttribute("data-slot", "badge");
+    expect(badge).toHaveAttribute("data-variant", "accent");
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement);
   });
 
   it("defaults to neutral", () => {
     render(<Badge>Draft</Badge>);
-    expect(screen.getByText("Draft")).toHaveClass("eui-badge--neutral");
+    const badge = screen.getByText("Draft");
+    expect(badge).toHaveClass("eui-badge--neutral");
+    expect(badge).toHaveAttribute("data-variant", "neutral");
+  });
+
+  it("supports Base UI render prop polymorphism", () => {
+    render(
+      <Badge variant="outline" render={<a href="/releases" aria-label="v2.0" />}>
+        v2.0
+      </Badge>,
+    );
+    const link = screen.getByRole("link", { name: "v2.0" });
+    expect(link).toHaveAttribute("href", "/releases");
+    expect(link).toHaveClass("eui-badge", "eui-badge--outline");
+    expect(link).toHaveAttribute("data-slot", "badge");
   });
 
   it("has no axe violations", async () => {

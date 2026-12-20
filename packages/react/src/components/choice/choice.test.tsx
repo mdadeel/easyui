@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -43,6 +44,14 @@ describe("Checkbox", () => {
     expect(screen.getByRole("checkbox", { name: "Locked" })).not.toBeChecked();
   });
 
+  it("forwards ref and applies className to the outer choice container", () => {
+    const ref = createRef<HTMLSpanElement>();
+    const { container } = render(<Checkbox ref={ref} label="Terms" className="custom-choice" />);
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement);
+    expect(ref.current).toHaveAttribute("data-slot", "checkbox");
+    expect(container.querySelector(".eui-choice")).toHaveClass("custom-choice");
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <Checkbox label="Email me updates" description="Product news, roughly monthly." />,
@@ -72,6 +81,14 @@ describe("Switch", () => {
   it("respects a controlled checked prop", () => {
     render(<Switch label="Sync" checked onCheckedChange={() => {}} />);
     expect(screen.getByRole("switch", { name: "Sync" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("forwards ref and applies className to the outer choice container", () => {
+    const ref = createRef<HTMLSpanElement>();
+    const { container } = render(<Switch ref={ref} label="Alerts" className="custom-switch" />);
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement);
+    expect(ref.current).toHaveAttribute("data-slot", "switch");
+    expect(container.querySelector(".eui-choice")).toHaveClass("custom-switch");
   });
 
   it("has no axe violations", async () => {

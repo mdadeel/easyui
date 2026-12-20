@@ -1,20 +1,27 @@
 /* Tooltip. Fades and nudges in on open. Base UI sets data-starting-style and
    data-ending-style, so the enter and exit motion uses only opacity and transform. */
 
+.eui-tooltip__positioner {
+  z-index: var(--eui-z-tooltip);
+}
+
 .eui-tooltip {
+  z-index: var(--eui-z-tooltip);
   max-width: 240px;
   padding: 6px 10px;
   border-radius: var(--eui-radius-base);
-  background-color: var(--eui-color-fg);
-  color: var(--eui-color-bg);
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border);
+  background-color: var(--eui-color-surface-floating);
+  color: var(--eui-color-fg);
+  box-shadow:
+    0 0 0 var(--eui-border-width) var(--eui-color-border-subtle),
+    var(--eui-shadow-md);
   font-size: 13px;
   line-height: 18px;
   letter-spacing: -0.006em;
   transform-origin: var(--transform-origin, center);
   transition:
-    opacity var(--eui-duration-fast) var(--eui-easing-out),
-    transform var(--eui-duration-fast) var(--eui-easing-out);
+    opacity var(--eui-duration-fast) var(--eui-ease-out),
+    transform var(--eui-duration-fast) var(--eui-ease-out);
 }
 
 .eui-tooltip[data-starting-style],
@@ -25,6 +32,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eui-tooltip {
-    transition: none;
+    transition: opacity var(--eui-duration-fast) linear;
+  }
+
+  .eui-tooltip[data-starting-style],
+  .eui-tooltip[data-ending-style] {
+    transform: none;
   }
 }

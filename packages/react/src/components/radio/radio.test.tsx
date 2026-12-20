@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -41,6 +42,21 @@ describe("Radio", () => {
   it("preserves additional descriptions", () => {
     render(<><p id="extra-radio">More detail.</p><RadioGroup aria-label="Plan"><Radio value="pro" label="Pro" description="For teams." aria-describedby="extra-radio" /></RadioGroup></>);
     expect(screen.getByRole("radio", { name: "Pro" })).toHaveAccessibleDescription("More detail. For teams.");
+  });
+
+  it("forwards refs and applies Radio className to the outer choice container", () => {
+    const groupRef = createRef<HTMLDivElement>();
+    const radioRef = createRef<HTMLSpanElement>();
+    const { container } = render(
+      <RadioGroup ref={groupRef} aria-label="Plan">
+        <Radio ref={radioRef} value="free" label="Free" className="custom-radio-choice" />
+      </RadioGroup>,
+    );
+    expect(groupRef.current).toBeInstanceOf(HTMLDivElement);
+    expect(groupRef.current).toHaveAttribute("data-slot", "radio-group");
+    expect(radioRef.current).toBeInstanceOf(HTMLSpanElement);
+    expect(radioRef.current).toHaveAttribute("data-slot", "radio");
+    expect(container.querySelector(".eui-choice")).toHaveClass("custom-radio-choice");
   });
 
   it("has no axe violations", async () => {

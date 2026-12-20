@@ -1,5 +1,10 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+} from "react";
 import { cn } from "../../lib/cn";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
@@ -18,23 +23,49 @@ type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "cla
  *   </AccordionItem>
  * </Accordion>
  */
-export function Accordion({ className, ...props }: StaticClass<typeof BaseAccordion.Root>) {
-  return <BaseAccordion.Root className={cn("eui-accordion", className)} {...props} />;
-}
+export const Accordion = forwardRef<
+  ComponentRef<typeof BaseAccordion.Root>,
+  StaticClass<typeof BaseAccordion.Root>
+>(function Accordion({ className, ...props }, ref) {
+  return (
+    <BaseAccordion.Root
+      ref={ref}
+      data-slot="accordion"
+      className={cn("eui-accordion", className)}
+      {...props}
+    />
+  );
+});
+Accordion.displayName = "Accordion";
 
-export function AccordionItem({ className, ...props }: StaticClass<typeof BaseAccordion.Item>) {
-  return <BaseAccordion.Item className={cn("eui-accordion__item", className)} {...props} />;
-}
+export const AccordionItem = forwardRef<
+  ComponentRef<typeof BaseAccordion.Item>,
+  StaticClass<typeof BaseAccordion.Item>
+>(function AccordionItem({ className, ...props }, ref) {
+  return (
+    <BaseAccordion.Item
+      ref={ref}
+      data-slot="accordion-item"
+      className={cn("eui-accordion__item", className)}
+      {...props}
+    />
+  );
+});
+AccordionItem.displayName = "AccordionItem";
 
 /** The clickable heading. It wraps the trigger in a heading element for screen readers. */
-export function AccordionTrigger({
-  className,
-  children,
-  ...props
-}: StaticClass<typeof BaseAccordion.Trigger>) {
+export const AccordionTrigger = forwardRef<
+  ComponentRef<typeof BaseAccordion.Trigger>,
+  StaticClass<typeof BaseAccordion.Trigger>
+>(function AccordionTrigger({ className, children, ...props }, ref) {
   return (
-    <BaseAccordion.Header className="eui-accordion__header">
-      <BaseAccordion.Trigger className={cn("eui-accordion__trigger", className)} {...props}>
+    <BaseAccordion.Header data-slot="accordion-header" className="eui-accordion__header">
+      <BaseAccordion.Trigger
+        ref={ref}
+        data-slot="accordion-trigger"
+        className={cn("eui-accordion__trigger", className)}
+        {...props}
+      >
         {children}
         <svg
           className="eui-accordion__chevron"
@@ -44,13 +75,31 @@ export function AccordionTrigger({
           fill="none"
           aria-hidden="true"
         >
-          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M4 6l4 4 4-4"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
   );
-}
+});
+AccordionTrigger.displayName = "AccordionTrigger";
 
-export function AccordionPanel({ className, ...props }: StaticClass<typeof BaseAccordion.Panel>) {
-  return <BaseAccordion.Panel className={cn("eui-accordion__panel", className)} {...props} />;
-}
+export const AccordionPanel = forwardRef<
+  ComponentRef<typeof BaseAccordion.Panel>,
+  StaticClass<typeof BaseAccordion.Panel>
+>(function AccordionPanel({ className, ...props }, ref) {
+  return (
+    <BaseAccordion.Panel
+      ref={ref}
+      data-slot="accordion-panel"
+      className={cn("eui-accordion__panel", className)}
+      {...props}
+    />
+  );
+});
+AccordionPanel.displayName = "AccordionPanel";

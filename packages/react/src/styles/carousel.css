@@ -1,0 +1,97 @@
+/* Carousel. Horizontal scroll-snap viewport with Previous/Next buttons.
+   Tokens from base.css/tokens.css; no new colors or spacing. */
+
+.eui-carousel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--eui-space-4);
+  width: 100%;
+}
+
+.eui-carousel__content {
+  display: flex;
+  gap: var(--eui-space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scroll-padding: 0 var(--eui-space-4);
+  -webkit-overflow-scrolling: touch;
+  /* Hide scrollbar but keep scroll functionality */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.eui-carousel__content::-webkit-scrollbar {
+  display: none;
+}
+
+.eui-carousel__item {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Navigation buttons */
+.eui-carousel__previous,
+.eui-carousel__next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--eui-radius-full);
+  background-color: var(--eui-color-bg);
+  color: var(--eui-color-fg);
+  box-shadow: var(--eui-shadow-sm), 0 0 0 var(--eui-border-width) var(--eui-color-border-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--eui-duration-fast) var(--eui-ease-out),
+    color var(--eui-duration-fast) var(--eui-ease-out),
+    box-shadow var(--eui-duration-fast) var(--eui-ease-out);
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .eui-carousel__previous:hover:not(:disabled),
+  .eui-carousel__next:hover:not(:disabled) {
+    background-color: var(--eui-color-hover);
+  }
+}
+
+.eui-carousel__previous:focus-visible,
+.eui-carousel__next:focus-visible {
+  outline: 2px solid var(--eui-color-ring);
+  outline-offset: 2px;
+}
+
+.eui-carousel__previous:disabled,
+.eui-carousel__next:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.eui-carousel__previous {
+  left: calc(-40px - var(--eui-space-4));
+}
+
+.eui-carousel__next {
+  right: calc(-40px - var(--eui-space-4));
+}
+
+/* Screen reader only utility */
+.eui-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

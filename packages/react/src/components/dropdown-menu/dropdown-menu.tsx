@@ -1,5 +1,10 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+} from "react";
 import { cn } from "../../lib/cn";
 import { useEasyUIRoot } from "../../provider/easyui-provider";
 
@@ -25,58 +30,128 @@ type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "cla
  * </DropdownMenu>
  */
 export const DropdownMenu = BaseMenu.Root;
-export const DropdownMenuTrigger = BaseMenu.Trigger;
 
-export function DropdownMenuContent({
-  className,
-  children,
-  sideOffset = 6,
-  align = "end",
-  ...props
-}: StaticClass<typeof BaseMenu.Popup> & { sideOffset?: number; align?: "start" | "center" | "end" }) {
+export const DropdownMenuTrigger = forwardRef<
+  HTMLButtonElement,
+  ComponentPropsWithoutRef<typeof BaseMenu.Trigger>
+>(function DropdownMenuTrigger(props, ref) {
+  return <BaseMenu.Trigger ref={ref} data-slot="dropdown-menu-trigger" {...props} />;
+});
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
+
+export const DropdownMenuContent = forwardRef<
+  ComponentRef<typeof BaseMenu.Popup>,
+  StaticClass<typeof BaseMenu.Popup> & { sideOffset?: number; align?: "start" | "center" | "end" }
+>(function DropdownMenuContent({ className, children, sideOffset = 6, align = "end", ...props }, ref) {
   const root = useEasyUIRoot();
   return (
     <BaseMenu.Portal container={root ?? undefined}>
-      <BaseMenu.Positioner className="eui-menu__positioner" sideOffset={sideOffset} align={align}>
-        <BaseMenu.Popup className={cn("eui-menu", className)} {...props}>
+      <BaseMenu.Positioner
+        data-slot="dropdown-menu-positioner"
+        className="eui-menu__positioner"
+        sideOffset={sideOffset}
+        align={align}
+      >
+        <BaseMenu.Popup
+          ref={ref}
+          data-slot="dropdown-menu-content"
+          className={cn("eui-menu", className)}
+          {...props}
+        >
           {children}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   );
-}
+});
+DropdownMenuContent.displayName = "DropdownMenuContent";
 
-export function DropdownMenuItem({ className, ...props }: StaticClass<typeof BaseMenu.Item>) {
-  return <BaseMenu.Item className={cn("eui-menu__item", className)} {...props} />;
-}
-
-export function DropdownMenuCheckboxItem({
-  className,
-  children,
-  ...props
-}: StaticClass<typeof BaseMenu.CheckboxItem>) {
+export const DropdownMenuItem = forwardRef<
+  ComponentRef<typeof BaseMenu.Item>,
+  StaticClass<typeof BaseMenu.Item>
+>(function DropdownMenuItem({ className, ...props }, ref) {
   return (
-    <BaseMenu.CheckboxItem className={cn("eui-menu__item", "eui-menu__item--check", className)} {...props}>
-      <span className="eui-menu__indicator">
+    <BaseMenu.Item
+      ref={ref}
+      data-slot="dropdown-menu-item"
+      className={cn("eui-menu__item", className)}
+      {...props}
+    />
+  );
+});
+DropdownMenuItem.displayName = "DropdownMenuItem";
+
+export const DropdownMenuCheckboxItem = forwardRef<
+  ComponentRef<typeof BaseMenu.CheckboxItem>,
+  StaticClass<typeof BaseMenu.CheckboxItem>
+>(function DropdownMenuCheckboxItem({ className, children, ...props }, ref) {
+  return (
+    <BaseMenu.CheckboxItem
+      ref={ref}
+      data-slot="dropdown-menu-checkbox-item"
+      className={cn("eui-menu__item", "eui-menu__item--check", className)}
+      {...props}
+    >
+      <span data-slot="dropdown-menu-indicator" className="eui-menu__indicator">
         <BaseMenu.CheckboxItemIndicator>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M3.5 8.5 6.5 11.5 12.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </BaseMenu.CheckboxItemIndicator>
       </span>
       {children}
     </BaseMenu.CheckboxItem>
   );
-}
+});
+DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
-export function DropdownMenuLabel({ className, ...props }: StaticClass<typeof BaseMenu.GroupLabel>) {
-  return <BaseMenu.GroupLabel className={cn("eui-menu__label", className)} {...props} />;
-}
+export const DropdownMenuLabel = forwardRef<
+  ComponentRef<typeof BaseMenu.GroupLabel>,
+  StaticClass<typeof BaseMenu.GroupLabel>
+>(function DropdownMenuLabel({ className, ...props }, ref) {
+  return (
+    <BaseMenu.GroupLabel
+      ref={ref}
+      data-slot="dropdown-menu-label"
+      className={cn("eui-menu__label", className)}
+      {...props}
+    />
+  );
+});
+DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
-export function DropdownMenuGroup({ className, ...props }: StaticClass<typeof BaseMenu.Group>) {
-  return <BaseMenu.Group className={cn("eui-menu__group", className)} {...props} />;
-}
+export const DropdownMenuGroup = forwardRef<
+  ComponentRef<typeof BaseMenu.Group>,
+  StaticClass<typeof BaseMenu.Group>
+>(function DropdownMenuGroup({ className, ...props }, ref) {
+  return (
+    <BaseMenu.Group
+      ref={ref}
+      data-slot="dropdown-menu-group"
+      className={cn("eui-menu__group", className)}
+      {...props}
+    />
+  );
+});
+DropdownMenuGroup.displayName = "DropdownMenuGroup";
 
-export function DropdownMenuSeparator({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div role="separator" className={cn("eui-menu__separator", className)} {...props} />;
-}
+export const DropdownMenuSeparator = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DropdownMenuSeparator({ className, ...props }, ref) {
+    return (
+      <div
+        ref={ref}
+        role="separator"
+        data-slot="dropdown-menu-separator"
+        className={cn("eui-menu__separator", className)}
+        {...props}
+      />
+    );
+  },
+);
+DropdownMenuSeparator.displayName = "DropdownMenuSeparator";

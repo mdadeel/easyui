@@ -1,4 +1,5 @@
 /* Blocks. Patterns for the app shell, tables, forms, and feedback states.
+   Unified theming: all colors, spacing, radius, shadows from --eui-* tokens.
    Mobile-first: one column below 900px, the sidebar becomes a sheet, and the
    table turns into labelled cards below 640px. */
 
@@ -28,7 +29,7 @@
 
 .shell__header {
   position: sticky;
-  top: 0;
+  top: 68px; /* sits below SiteHeader (68px) */
   z-index: 20;
   display: flex;
   align-items: center;
@@ -36,8 +37,9 @@
   gap: 12px;
   min-height: 56px;
   padding: 8px clamp(16px, 4vw, 32px);
-  background-color: var(--eui-color-bg);
-  box-shadow: 0 var(--eui-border-width) 0 var(--eui-color-border);
+  background-color: var(--eui-color-surface-overlay);
+  border-bottom: var(--eui-border-width) solid var(--eui-color-border);
+  backdrop-filter: blur(12px);
 }
 
 .shell__start {
@@ -51,6 +53,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  color: var(--eui-color-fg);
 }
 
 .shell__menu {
@@ -95,10 +98,7 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
-}
-
-.shell__sheet {
-  --eui-sheet-size: min(320px, 84vw);
+  color: var(--eui-color-fg);
 }
 
 @media (min-width: 900px) {
@@ -110,12 +110,26 @@
   }
   .shell__sidebar {
     position: sticky;
-    top: 56px;
+    top: 124px; /* SiteHeader(68px) + shell__header(56px) */
     align-self: start;
     display: block;
-    height: calc(100dvh - 56px);
+    height: calc(100dvh - 124px);
     padding: 16px;
-    box-shadow: inset calc(var(--eui-border-width) * -1) 0 0 var(--eui-color-border);
+    border-right: var(--eui-border-width) solid var(--eui-color-border);
+    background-color: var(--eui-color-surface-raised);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 580px) {
+  .shell__header {
+    top: 60px;
+  }
+  @media (min-width: 900px) {
+    .shell__sidebar {
+      top: 116px;
+      height: calc(100dvh - 116px);
+    }
   }
 }
 
@@ -166,10 +180,18 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  padding: clamp(16px, 3vw, 24px);
-  border-radius: min(calc(var(--eui-radius-base) * 1.5), 1rem);
-  background-color: var(--eui-color-bg);
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border);
+  padding: 24px;
+  border-radius: 14px;
+  background-color: var(--eui-color-surface-raised);
+  border: var(--eui-border-width) solid var(--eui-color-border);
+  box-shadow: var(--eui-shadow-sm);
+  transition: border-color var(--eui-duration-fast) var(--eui-easing-out), box-shadow var(--eui-duration-fast) var(--eui-easing-out);
+}
+
+.panel:hover,
+.panel:focus-within {
+  border-color: var(--eui-color-border-interactive);
+  box-shadow: var(--eui-shadow-md);
 }
 
 .panel__head {
@@ -185,6 +207,7 @@
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.012em;
+  color: var(--eui-color-fg);
 }
 
 .panel__meta {
@@ -338,8 +361,12 @@
 
   .data tr {
     display: block;
-    padding: 12px 0;
+    padding: 16px 0;
     border-bottom: var(--eui-border-width) solid var(--eui-color-border);
+    border-radius: 12px;
+    background-color: var(--eui-color-surface-raised);
+    margin-bottom: 8px;
+    box-shadow: var(--eui-shadow-xs);
   }
 
   .data td {
@@ -347,20 +374,22 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 6px 0;
+    padding: 8px 16px;
     border: 0;
   }
 
   .data td::before {
     content: attr(data-label);
     font-size: 12px;
+    font-weight: 500;
     color: var(--eui-color-fg-muted);
   }
 
   .data td.data__name {
     display: block;
     font-size: 15px;
-    padding-bottom: 8px;
+    font-weight: 500;
+    padding-bottom: 4px;
   }
 
   .data td.data__name::before {
@@ -378,7 +407,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
   max-width: 52ch;
   padding: clamp(24px, 6vw, 48px) 0;
 }
@@ -389,6 +418,7 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   text-wrap: balance;
+  color: var(--eui-color-fg);
 }
 
 .empty__text {
@@ -414,10 +444,11 @@
   gap: 16px;
   width: 100%;
   max-width: 420px;
-  padding: clamp(18px, 4vw, 28px);
-  border-radius: min(calc(var(--eui-radius-base) * 1.5), 1rem);
-  background-color: var(--eui-color-bg);
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border);
+  padding: 24px;
+  border-radius: 14px;
+  background-color: var(--eui-color-surface-raised);
+  border: var(--eui-border-width) solid var(--eui-color-border);
+  box-shadow: var(--eui-shadow-sm);
 }
 
 .login__head {
@@ -448,5 +479,34 @@
 @media (min-width: 900px) {
   .grid-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Focus visible for all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--eui-color-ring);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .nav__item,
+  .data__sort,
+  .page__nav-link,
+  .shell__header,
+  .shell__sidebar {
+    transition: none !important;
+  }
+}
+
+/* Touch targets on coarse pointers */
+@media (pointer: coarse) {
+  .nav__item,
+  .data__sort,
+  .page__nav-link,
+  .panel__search input,
+  .pager__buttons button {
+    min-height: 44px;
   }
 }

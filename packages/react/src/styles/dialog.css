@@ -5,9 +5,9 @@
 .eui-dialog__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--eui-z-modal);
   background-color: rgb(0 0 0 / 0.45);
-  transition: opacity var(--eui-duration-base) var(--eui-easing-out);
+  transition: opacity var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-dialog__backdrop[data-starting-style],
@@ -17,7 +17,7 @@
 
 .eui-dialog {
   position: fixed;
-  z-index: 51;
+  z-index: var(--eui-z-modal);
   top: 50%;
   left: 50%;
   translate: -50% -50%;
@@ -27,14 +27,14 @@
   padding: 24px;
   border: 0;
   border-radius: min(calc(var(--eui-radius-base) * 1.5), 1rem);
-  background-color: var(--eui-color-bg);
+  background-color: var(--eui-color-surface-overlay);
   color: var(--eui-color-fg);
   box-shadow:
-    0 0 0 var(--eui-border-width) var(--eui-color-border),
-    0 24px 48px -12px rgb(0 0 0 / 0.25);
+    0 0 0 var(--eui-border-width) var(--eui-color-border-subtle),
+    var(--eui-shadow-lg);
   transition:
-    opacity var(--eui-duration-base) var(--eui-easing-out),
-    transform var(--eui-duration-base) var(--eui-easing-out);
+    opacity var(--eui-duration-normal) var(--eui-ease-out),
+    transform var(--eui-duration-normal) var(--eui-ease-emphasized);
 }
 
 .eui-dialog[data-starting-style],

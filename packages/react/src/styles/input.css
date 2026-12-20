@@ -14,11 +14,12 @@
   border-radius: var(--eui-radius-base);
   background-color: var(--eui-color-bg);
   color: var(--eui-color-fg);
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border-strong);
+  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border-interactive);
   font-family: inherit;
   font-size: var(--eui-input-fs);
   letter-spacing: -0.006em;
   appearance: none;
+  transition: box-shadow var(--eui-duration-fast) var(--eui-ease-out);
 }
 
 .eui-input--sm {
@@ -50,8 +51,10 @@
   opacity: 1;
 }
 
-.eui-input:hover:not(:disabled):not(:focus) {
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-fg-muted);
+@media (hover: hover) {
+  .eui-input:hover:not(:disabled):not(:focus) {
+    box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-fg-muted);
+  }
 }
 
 .eui-input:focus-visible {
@@ -71,4 +74,10 @@
 /* Prevent mobile Safari from zooming into text entry. */
 @media (max-width: 639px) {
   .eui-input, .eui-input--sm, .eui-input--md, .eui-input--lg { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-input {
+    transition: none;
+  }
 }

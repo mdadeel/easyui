@@ -8,6 +8,18 @@
       "$value": "#192720",
       "$type": "color"
     },
+    "surface-raised": {
+      "$value": "#1f2f27",
+      "$type": "color"
+    },
+    "surface-overlay": {
+      "$value": "#24362d",
+      "$type": "color"
+    },
+    "surface-floating": {
+      "$value": "#2a3e34",
+      "$type": "color"
+    },
     "fg": {
       "$value": "#edf4ed",
       "$type": "color"
@@ -18,6 +30,14 @@
     },
     "border": {
       "$value": "#304039",
+      "$type": "color"
+    },
+    "border-subtle": {
+      "$value": "#24322c",
+      "$type": "color"
+    },
+    "border-interactive": {
+      "$value": "#465a50",
       "$type": "color"
     },
     "border-strong": {
@@ -59,6 +79,32 @@
     "warning": {
       "$value": "#ffbe75",
       "$type": "color"
+    },
+    "success": {
+      "$value": "#6ee7a8",
+      "$type": "color"
+    },
+    "success-fg": {
+      "$value": "#111b17",
+      "$type": "color"
+    }
+  },
+  "shadow": {
+    "xs": {
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35)",
+      "$type": "shadow"
+    },
+    "sm": {
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.06), 0 2px 6px rgba(0, 0, 0, 0.45)",
+      "$type": "shadow"
+    },
+    "md": {
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.08), 0 8px 20px -4px rgba(0, 0, 0, 0.55)",
+      "$type": "shadow"
+    },
+    "lg": {
+      "$value": "0 0 0 1px rgba(237, 244, 237, 0.10), 0 16px 40px -6px rgba(0, 0, 0, 0.65)",
+      "$type": "shadow"
     }
   }
 }

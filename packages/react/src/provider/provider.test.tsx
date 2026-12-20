@@ -1,6 +1,7 @@
+import { createRef } from "react";
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { EasyUIProvider } from "./easyui-provider";
+import { describe, expect, it, vi } from "vitest";
+import { EasyUIProvider, useEasyUIRoot } from "./easyui-provider";
 
 describe("EasyUIProvider", () => {
   it("wraps children in the eui-root scope", () => {
@@ -14,11 +15,34 @@ describe("EasyUIProvider", () => {
     expect(root.textContent).toBe("child");
   });
 
-  it("derives accent and accent-foreground from a hex accent", () => {
-    const { container } = render(<EasyUIProvider accent="#2563EB" />);
+  it("forwards ref while still providing root context", () => {
+    const ref = createRef<HTMLDivElement>();
+    let ctxRoot: HTMLElement | null = null;
+    function Probe() {
+      ctxRoot = useEasyUIRoot();
+      return null;
+    }
+
+    const { container } = render(
+      <EasyUIProvider ref={ref}>
+        <Probe />
+      </EasyUIProvider>,
+    );
+    const root = container.firstElementChild as HTMLDivElement;
+    expect(ref.current).toBe(root);
+    expect(ctxRoot).toBe(root);
+  });
+
+  it("derives accent, accent-foreground, and ring from a hex accent and updates dynamically", () => {
+    const { container, rerender } = render(<EasyUIProvider accent="#2563EB" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.getPropertyValue("--eui-color-accent")).toBe("#2563eb");
     expect(root.style.getPropertyValue("--eui-color-accent-fg")).toMatch(/^#(ffffff|0a0a0a)$/);
+    expect(root.style.getPropertyValue("--eui-color-ring")).toBe("#2563eb");
+
+    rerender(<EasyUIProvider accent="#e11d48" />);
+    expect(root.style.getPropertyValue("--eui-color-accent")).toBe("#e11d48");
+    expect(root.style.getPropertyValue("--eui-color-ring")).toBe("#e11d48");
   });
 
   it("maps radius and font to variables", () => {
@@ -44,7 +68,16 @@ describe("EasyUIProvider", () => {
     expect(root.style.getPropertyValue("--eui-color-accent")).toBe("#ff0000");
   });
 
-  it("throws on a non-hex accent instead of producing unreadable text", () => {
-    expect(() => render(<EasyUIProvider accent="blue" />)).toThrow(/must be a hex color/);
+  it("warns and falls back to default accent on an invalid hex instead of crashing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { container } = render(<EasyUIProvider accent="blue" />);
+      const root = container.firstElementChild as HTMLElement;
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("not a valid hex color"));
+      expect(root.style.getPropertyValue("--eui-color-accent")).toBe("");
+      expect(root.style.getPropertyValue("--eui-color-ring")).toBe("");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

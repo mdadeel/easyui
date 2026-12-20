@@ -128,6 +128,8 @@ export function App() {
   const [font, setFont] = useState<FontKey>(initialTheme.font);
   const [mode, setMode] = useState<EasyUITheme>(initialTheme.mode);
   useEffect(() => { savePreviewTheme({ accent, radius, font, mode }); }, [accent, radius, font, mode]);
+  
+  // Demo state for form examples
   const [email, setEmail] = useState("");
   const [team, setTeam] = useState<string | null>(null);
   const [digest, setDigest] = useState(true);
@@ -138,6 +140,9 @@ export function App() {
   const emailError =
     email.length > 0 && !/^\S+@\S+\.\S+$/.test(email) ? "Enter an email like name@company.com." : undefined;
 
+  // Accordion open state
+  const [openSections, setOpenSections] = useState<Set<string>>(new Set(["accent", "radius", "font", "theme"]));
+
   const palette = accent ? getAccentPalette(accent) : null;
   const passes = palette ? palette.contrast >= 4.5 : true;
 
@@ -146,8 +151,17 @@ export function App() {
     if (isHexColor(value)) setAccent(value);
   }
 
+  function toggleSection(name: string) {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  }
+
   return (
-    <div className="page" data-theme="light">
+    <div className="page">
       <SiteHeader />
 
       <main className="page__main">
@@ -160,112 +174,195 @@ export function App() {
         </section>
 
         <div className="layout">
+          {/* Controls Panel — Accordion sections */}
           <aside className="panel" aria-label="Theme controls">
-            <fieldset className="field">
-              <legend className="field__label">Accent</legend>
-              <div className="swatches">
-                {PRESETS.map((p) => {
-                  const active = accent === p.accent;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className="swatch"
-                      aria-pressed={active}
-                      aria-label={`${p.label} accent`}
-                      title={p.label}
-                      data-active={active || undefined}
-                      style={{ background: p.accent ?? "#315f49" }}
-                      onClick={() => {
-                        setAccent(p.accent);
-                        setDraft(p.accent ?? "#315f49");
-                      }}
-                    />
-                  );
-                })}
-              </div>
-              <div className="color-input">
-                <input
-                  type="color"
-                  aria-label="Custom accent color"
-                  value={isHexColor(draft) ? normalize(draft) : "#2563eb"}
-                  onChange={(e) => applyDraft(e.target.value)}
-                />
-                <input
-                  type="text"
-                  aria-label="Accent hex value"
-                  aria-invalid={!isHexColor(draft) || undefined}
-                  value={draft}
-                  spellCheck={false}
-                  onChange={(e) => applyDraft(e.target.value)}
-                />
-              </div>
-              <p className={passes ? "hint" : "hint hint--warn"} aria-live="polite">
-                {palette
-                  ? `Text on accent: ${palette.accentForeground} · contrast ${palette.contrast.toFixed(
-                      1,
-                    )}:1${passes ? "" : " (below AA)"}`
-                  : "Default forest. Enter a hex value or choose a preset."}
-              </p>
-            </fieldset>
+            <div className="controls-accordion">
+              {/* Accent Section */}
+              <section className="accordion-item" data-state={openSections.has("accent") ? "open" : "closed"}>
+                <button
+                  type="button"
+                  className="accordion-trigger"
+                  onClick={() => toggleSection("accent")}
+                  aria-expanded={openSections.has("accent")}
+                  aria-controls="accordion-panel-accent"
+                >
+                  <span>Color</span>
+                  <svg className="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div id="accordion-panel-accent" className="accordion-panel" role="region">
+                  <fieldset className="field">
+                    <legend className="field__label">Accent presets</legend>
+                    <div className="swatches">
+                      {PRESETS.map((p) => {
+                        const active = accent === p.accent;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            className="swatch"
+                            aria-pressed={active}
+                            aria-label={`${p.label} accent`}
+                            title={p.label}
+                            data-active={active || undefined}
+                            style={{ background: p.accent ?? "#315f49" }}
+                            onClick={() => {
+                              setAccent(p.accent);
+                              setDraft(p.accent ?? "#315f49");
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                    <div className="color-input">
+                      <input
+                        type="color"
+                        aria-label="Custom accent color"
+                        value={isHexColor(draft) ? normalize(draft) : "#2563eb"}
+                        onChange={(e) => applyDraft(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        aria-label="Accent hex value"
+                        aria-invalid={!isHexColor(draft) || undefined}
+                        value={draft}
+                        spellCheck={false}
+                        onChange={(e) => applyDraft(e.target.value)}
+                      />
+                    </div>
+                    <p className={passes ? "hint" : "hint hint--warn"} aria-live="polite">
+                      {palette
+                        ? `Text on accent: ${palette.accentForeground} · contrast ${palette.contrast.toFixed(1)}:1${passes ? "" : " (below AA)"}`
+                        : "Default forest. Enter a hex value or choose a preset."}
+                    </p>
+                  </fieldset>
+                </div>
+              </section>
 
-            <fieldset className="field">
-              <legend className="field__label">Corner radius</legend>
-              <div className="segmented" role="radiogroup" aria-label="Corner radius">
-                {RADII.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    role="radio"
-                    aria-checked={radius === r}
-                    className="segmented__item"
-                    onClick={() => setRadius(r)}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+              {/* Radius Section */}
+              <section className="accordion-item" data-state={openSections.has("radius") ? "open" : "closed"}>
+                <button
+                  type="button"
+                  className="accordion-trigger"
+                  onClick={() => toggleSection("radius")}
+                  aria-expanded={openSections.has("radius")}
+                  aria-controls="accordion-panel-radius"
+                >
+                  <span>Radius</span>
+                  <svg className="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div id="accordion-panel-radius" className="accordion-panel" role="region">
+                  <fieldset className="field">
+                    <legend className="field__label">Corner radius</legend>
+                    <div className="segmented" role="radiogroup" aria-label="Corner radius">
+                      {RADII.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          role="radio"
+                          aria-checked={radius === r}
+                          className="segmented__item"
+                          onClick={() => setRadius(r)}
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
 
-            <fieldset className="field">
-              <legend className="field__label">Font</legend>
-              <div className="segmented" role="radiogroup" aria-label="Font">
-                {(Object.keys(FONTS) as FontKey[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="radio"
-                    aria-checked={font === key}
-                    className="segmented__item"
-                    onClick={() => setFont(key)}
-                  >
-                    {FONTS[key].label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+              {/* Font Section */}
+              <section className="accordion-item" data-state={openSections.has("font") ? "open" : "closed"}>
+                <button
+                  type="button"
+                  className="accordion-trigger"
+                  onClick={() => toggleSection("font")}
+                  aria-expanded={openSections.has("font")}
+                  aria-controls="accordion-panel-font"
+                >
+                  <span>Font</span>
+                  <svg className="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div id="accordion-panel-font" className="accordion-panel" role="region">
+                  <fieldset className="field">
+                    <legend className="field__label">Font family</legend>
+                    <div className="segmented" role="radiogroup" aria-label="Font">
+                      {(Object.keys(FONTS) as FontKey[]).map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          role="radio"
+                          aria-checked={font === key}
+                          className="segmented__item"
+                          onClick={() => setFont(key)}
+                        >
+                          {FONTS[key].label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
 
-            <fieldset className="field">
-              <legend className="field__label">Mode</legend>
-              <div className="segmented" role="radiogroup" aria-label="Mode">
-                {(["light", "dark"] as EasyUITheme[]).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === m}
-                    className="segmented__item"
-                    onClick={() => setMode(m)}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <button type="button" className="theme-reset" onClick={() => { setAccent(undefined); setDraft("#315f49"); setRadius("md"); setFont("geist"); setMode("light"); }}>Reset theme</button>
-            <p className="hint">Theme choices are saved on this device. <a href="/">Explore them in the collection →</a></p>
+              {/* Theme/Mode Section */}
+              <section className="accordion-item" data-state={openSections.has("theme") ? "open" : "closed"}>
+                <button
+                  type="button"
+                  className="accordion-trigger"
+                  onClick={() => toggleSection("theme")}
+                  aria-expanded={openSections.has("theme")}
+                  aria-controls="accordion-panel-theme"
+                >
+                  <span>Theme</span>
+                  <svg className="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <div id="accordion-panel-theme" className="accordion-panel" role="region">
+                  <fieldset className="field">
+                    <legend className="field__label">Color mode</legend>
+                    <div className="segmented" role="radiogroup" aria-label="Mode">
+                      {(["light", "dark"] as EasyUITheme[]).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={mode === m}
+                          className="segmented__item"
+                          onClick={() => setMode(m)}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </div>
+              </section>
+
+              <button
+                type="button"
+                className="theme-reset"
+                onClick={() => {
+                  setAccent(undefined);
+                  setDraft("#315f49");
+                  setRadius("md");
+                  setFont("geist");
+                  setMode("light");
+                }}
+              >
+                Reset theme
+              </button>
+              <p className="hint">Theme choices are saved on this device. <a href="/">Explore them in the collection →</a></p>
+            </div>
           </aside>
 
+          {/* Preview Area — Large card showing live themed components */}
           <EasyUIProvider
             className="preview"
             accent={accent}
@@ -275,276 +372,279 @@ export function App() {
             aria-label="Component preview"
           >
             <ToastProvider>
-            <section className="card" aria-labelledby="buttons-heading">
-              <h2 id="buttons-heading" className="card__title">
-                Buttons
-              </h2>
+              <section className="card" aria-labelledby="buttons-heading">
+                <h2 id="buttons-heading" className="card__title">
+                  Buttons
+                </h2>
 
-              <div className="row">
-                <Button>Primary</Button>
-                <Button variant="secondary">Secondary</Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="danger">Delete</Button>
-              </div>
-
-              <div className="row">
-                <Button size="sm">Small</Button>
-                <Button size="md">Medium</Button>
-                <Button size="lg">Large</Button>
-              </div>
-
-              <div className="row">
-                <Button loading>Saving</Button>
-                <Button disabled>Disabled</Button>
-              </div>
-            </section>
-
-            <section className="card" aria-labelledby="form-heading">
-              <p className="eyebrow">Invite</p>
-              <h2 id="form-heading" className="card__title">
-                Add a teammate
-              </h2>
-
-              <div className="form-grid">
-                <Field label="Work email" description="We'll send the invite here." error={emailError}>
-                  <Input
-                    type="email"
-                    autoComplete="email"
-                    placeholder="maya@company.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </Field>
-
-                <Field label="Team">
-                  <Select items={TEAMS} value={team} onValueChange={(v) => setTeam(v as string)}>
-                    <SelectTrigger aria-label="Team">
-                      <SelectValue placeholder="Choose a team" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TEAMS.map((t) => (
-                        <SelectItem key={t.value} value={t.value}>
-                          {t.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="row row--end">
-                <Dialog>
-                  <DialogTrigger render={<Button variant="secondary">Remove access</Button>} />
-                  <DialogContent>
-                    <DialogTitle>Remove access for this team?</DialogTitle>
-                    <DialogDescription>
-                      Members keep their work, but they lose access to the team's projects.
-                    </DialogDescription>
-                    <DialogFooter>
-                      <DialogClose render={<Button variant="ghost">Keep access</Button>} />
-                      <Button variant="danger">Remove access</Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-                <Button disabled={!email || !!emailError || !team}>Send invite</Button>
-              </div>
-            </section>
-            <Card aria-labelledby="workspace-heading">
-              <CardHeader>
-                <div className="row row--between">
-                  <CardTitle id="workspace-heading">Workspace</CardTitle>
-                  <Tooltip>
-                    <TooltipTrigger render={<Button variant="ghost" size="sm">Copy link</Button>} />
-                    <TooltipContent>Copy the invite link</TooltipContent>
-                  </Tooltip>
-                </div>
-                <CardDescription>Choose what this workspace sends and where notes live.</CardDescription>
-              </CardHeader>
-
-              <Tabs defaultValue="general">
-                <TabsList aria-label="Workspace sections">
-                  <TabsTab value="general">General</TabsTab>
-                  <TabsTab value="notes">Notes</TabsTab>
-                </TabsList>
-                <TabsPanel value="general">
-                  <CardContent>
-                    <Switch
-                      label="Notify on new sign-ins"
-                      description="Email the workspace owner when someone signs in from a new device."
-                      checked={notify}
-                      onCheckedChange={setNotify}
-                    />
-                    <Checkbox
-                      label="Weekly digest"
-                      description="One summary email every Monday."
-                      checked={digest}
-                      onCheckedChange={setDigest}
-                    />
-                  </CardContent>
-                </TabsPanel>
-                <TabsPanel value="notes">
-                  <CardContent>
-                    <Field label="Onboarding notes" description="Shown to new members on their first day.">
-                      <Textarea rows={4} placeholder="Where to start, who to ask, what to read first." />
-                    </Field>
-                  </CardContent>
-                </TabsPanel>
-              </Tabs>
-
-              <CardFooter>
-                <Button variant="secondary" size="sm">Discard</Button>
-                <Button size="sm">Save changes</Button>
-              </CardFooter>
-            </Card>
-            <Card aria-labelledby="overlays-heading">
-              <CardHeader>
-                <CardTitle id="overlays-heading">Overlays and feedback</CardTitle>
-                <CardDescription>
-                  Popovers, menus, sheets, and toasts share the same tokens, focus ring, and motion.
-                </CardDescription>
-              </CardHeader>
-
-              <Combobox
-                items={TEAMS}
-                itemToStringLabel={(t: { label: string }) => t.label}
-                value={teamItem}
-                onValueChange={(v) => setTeamItem(v as { value: string; label: string } | null)}
-              >
-                <Field label="Team to notify" description="Search by name.">
-                  <ComboboxInput placeholder="Search teams" />
-                </Field>
-                <ComboboxContent>
-                  <ComboboxEmpty>No team matches that search.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(team: { value: string; label: string }) => (
-                      <ComboboxItem key={team.value} value={team}>
-                        {team.label}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-
-              <div className="row">
-                <Popover>
-                  <PopoverTrigger render={<Button variant="secondary">Filters</Button>} />
-                  <PopoverContent align="start">
-                    <PopoverTitle>Filter projects</PopoverTitle>
-                    <PopoverDescription>Changes apply as soon as you pick them.</PopoverDescription>
-                    <div className="stack">
-                      <Checkbox
-                        label="Only my projects"
-                        checked={onlyMine}
-                        onCheckedChange={setOnlyMine}
-                      />
-                    </div>
-                  </PopoverContent>
-                </Popover>
-
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="secondary">More</Button>} />
-                  <DropdownMenuContent>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onClick={() => toast({ title: "Renamed", description: "The project now has its new name." })}>
-                        Rename
-                      </DropdownMenuItem>
-                      <DropdownMenuItem>Duplicate</DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => toast({ title: "Project archived", type: "error" })}>
-                        Archive
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <Sheet>
-                  <SheetTrigger render={<Button variant="ghost">Open menu</Button>} />
-                  <SheetContent side="left">
-                    <SheetTitle>Navigation</SheetTitle>
-                    <SheetDescription>On small screens, the sidebar opens here.</SheetDescription>
-                    <nav className="stack" aria-label="Sheet navigation">
-                      <Link href="#">Projects</Link>
-                      <Link href="#">Members</Link>
-                      <Link href="#">Billing</Link>
-                    </nav>
-                  </SheetContent>
-                </Sheet>
-
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    toast({
-                      title: "Invite sent",
-                      description: "Maya has 48 hours to join the design team.",
-                      type: "success",
-                    })
-                  }
-                >
-                  Show a toast
-                </Button>
-              </div>
-
-              <Separator />
-
-              <div className="row">
-                <Badge variant="accent">New</Badge>
-                <Badge variant="outline">Beta</Badge>
-                <Badge variant="danger">Failed</Badge>
-                <Link href="#">Read the docs</Link>
-              </div>
-
-              <div className="stack" aria-hidden="true">
-                <Skeleton style={{ width: "70%" }} />
-                <Skeleton style={{ width: "45%" }} />
-              </div>
-            </Card>
-
-            <Card aria-labelledby="account-heading">
-              <CardHeader>
                 <div className="row">
-                  <Avatar size="lg">
-                    <AvatarFallback>MR</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle id="account-heading">Maya Rahman</CardTitle>
-                    <CardDescription>maya@company.com</CardDescription>
-                  </div>
+                  <Button>Primary</Button>
+                  <Button variant="secondary">Secondary</Button>
+                  <Button variant="ghost">Ghost</Button>
+                  <Button variant="danger">Delete</Button>
                 </div>
-              </CardHeader>
 
-              <RadioGroup aria-label="Plan" value={plan} onValueChange={(v) => setPlan(v as string)}>
-                <Radio value="free" label="Free" description="Up to 3 projects and 2 members." />
-                <Radio value="pro" label="Pro" description="Unlimited projects, roles, and audit logs." />
-              </RadioGroup>
+                <div className="row">
+                  <Button size="sm">Small</Button>
+                  <Button size="md">Medium</Button>
+                  <Button size="lg">Large</Button>
+                </div>
 
-              <Accordion>
-                <AccordionItem value="billing">
-                  <AccordionTrigger>Who receives invoices?</AccordionTrigger>
-                  <AccordionPanel>Invoices go to the workspace owner, with a copy to billing.</AccordionPanel>
-                </AccordionItem>
-                <AccordionItem value="seats">
-                  <AccordionTrigger>What counts as a seat?</AccordionTrigger>
-                  <AccordionPanel>Each person with access counts as one seat. Guests are free.</AccordionPanel>
-                </AccordionItem>
-              </Accordion>
+                <div className="row">
+                  <Button loading>Saving</Button>
+                  <Button disabled>Disabled</Button>
+                </div>
+              </section>
 
-              <CardFooter>
-                <AlertDialog>
-                  <AlertDialogTrigger render={<Button variant="danger" size="sm">Delete account</Button>} />
-                  <AlertDialogContent>
-                    <AlertDialogTitle>Delete your account?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Your projects and files are removed after 30 days. You can cancel before then.
-                    </AlertDialogDescription>
-                    <AlertDialogFooter>
-                      <AlertDialogClose render={<Button variant="ghost">Keep account</Button>} />
-                      <Button variant="danger">Delete account</Button>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </CardFooter>
-            </Card>
-            <ComponentsDemo />
+              <section className="card" aria-labelledby="form-heading">
+                <p className="eyebrow">Invite</p>
+                <h2 id="form-heading" className="card__title">
+                  Add a teammate
+                </h2>
+
+                <div className="form-grid">
+                  <Field label="Work email" description="We'll send the invite here." error={emailError}>
+                    <Input
+                      type="email"
+                      autoComplete="email"
+                      placeholder="maya@company.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </Field>
+
+                  <Field label="Team">
+                    <Select items={TEAMS} value={team} onValueChange={(v) => setTeam(v as string)}>
+                      <SelectTrigger aria-label="Team">
+                        <SelectValue placeholder="Choose a team" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TEAMS.map((t) => (
+                          <SelectItem key={t.value} value={t.value}>
+                            {t.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="row row--end">
+                  <Dialog>
+                    <DialogTrigger render={<Button variant="secondary">Remove access</Button>} />
+                    <DialogContent>
+                      <DialogTitle>Remove access for this team?</DialogTitle>
+                      <DialogDescription>
+                        Members keep their work, but they lose access to the team's projects.
+                      </DialogDescription>
+                      <DialogFooter>
+                        <DialogClose render={<Button variant="ghost">Keep access</Button>} />
+                        <Button variant="danger">Remove access</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                  <Button disabled={!email || !!emailError || !team}>Send invite</Button>
+                </div>
+              </section>
+
+              <Card aria-labelledby="workspace-heading">
+                <CardHeader>
+                  <div className="row row--between">
+                    <CardTitle id="workspace-heading">Workspace</CardTitle>
+                    <Tooltip>
+                      <TooltipTrigger render={<Button variant="ghost" size="sm">Copy link</Button>} />
+                      <TooltipContent>Copy the invite link</TooltipContent>
+                    </Tooltip>
+                  </div>
+                  <CardDescription>Choose what this workspace sends and where notes live.</CardDescription>
+                </CardHeader>
+
+                <Tabs defaultValue="general">
+                  <TabsList aria-label="Workspace sections">
+                    <TabsTab value="general">General</TabsTab>
+                    <TabsTab value="notes">Notes</TabsTab>
+                  </TabsList>
+                  <TabsPanel value="general">
+                    <CardContent>
+                      <Switch
+                        label="Notify on new sign-ins"
+                        description="Email the workspace owner when someone signs in from a new device."
+                        checked={notify}
+                        onCheckedChange={setNotify}
+                      />
+                      <Checkbox
+                        label="Weekly digest"
+                        description="One summary email every Monday."
+                        checked={digest}
+                        onCheckedChange={setDigest}
+                      />
+                    </CardContent>
+                  </TabsPanel>
+                  <TabsPanel value="notes">
+                    <CardContent>
+                      <Field label="Onboarding notes" description="Shown to new members on their first day.">
+                        <Textarea rows={4} placeholder="Where to start, who to ask, what to read first." />
+                      </Field>
+                    </CardContent>
+                  </TabsPanel>
+                </Tabs>
+
+                <CardFooter>
+                  <Button variant="secondary" size="sm">Discard</Button>
+                  <Button size="sm">Save changes</Button>
+                </CardFooter>
+              </Card>
+
+              <Card aria-labelledby="overlays-heading">
+                <CardHeader>
+                  <CardTitle id="overlays-heading">Overlays and feedback</CardTitle>
+                  <CardDescription>
+                    Popovers, menus, sheets, and toasts share the same tokens, focus ring, and motion.
+                  </CardDescription>
+                </CardHeader>
+
+                <Combobox
+                  items={TEAMS}
+                  itemToStringLabel={(t: { label: string }) => t.label}
+                  value={teamItem}
+                  onValueChange={(v) => setTeamItem(v as { value: string; label: string } | null)}
+                >
+                  <Field label="Team to notify" description="Search by name.">
+                    <ComboboxInput placeholder="Search teams" />
+                  </Field>
+                  <ComboboxContent>
+                    <ComboboxEmpty>No team matches that search.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(team: { value: string; label: string }) => (
+                        <ComboboxItem key={team.value} value={team}>
+                          {team.label}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
+
+                <div className="row">
+                  <Popover>
+                    <PopoverTrigger render={<Button variant="secondary">Filters</Button>} />
+                    <PopoverContent align="start">
+                      <PopoverTitle>Filter projects</PopoverTitle>
+                      <PopoverDescription>Changes apply as soon as you pick them.</PopoverDescription>
+                      <div className="stack">
+                        <Checkbox
+                          label="Only my projects"
+                          checked={onlyMine}
+                          onCheckedChange={setOnlyMine}
+                        />
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="secondary">More</Button>} />
+                    <DropdownMenuContent>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem onClick={() => toast({ title: "Renamed", description: "The project now has its new name." })}>
+                          Rename
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => toast({ title: "Project archived", type: "error" })}>
+                          Archive
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+
+                  <Sheet>
+                    <SheetTrigger render={<Button variant="ghost">Open menu</Button>} />
+                    <SheetContent side="left">
+                      <SheetTitle>Navigation</SheetTitle>
+                      <SheetDescription>On small screens, the sidebar opens here.</SheetDescription>
+                      <nav className="stack" aria-label="Sheet navigation">
+                        <Link href="#">Projects</Link>
+                        <Link href="#">Members</Link>
+                        <Link href="#">Billing</Link>
+                      </nav>
+                    </SheetContent>
+                  </Sheet>
+
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      toast({
+                        title: "Invite sent",
+                        description: "Maya has 48 hours to join the design team.",
+                        type: "success",
+                      })
+                    }
+                  >
+                    Show a toast
+                  </Button>
+                </div>
+
+                <Separator />
+
+                <div className="row">
+                  <Badge variant="accent">New</Badge>
+                  <Badge variant="outline">Beta</Badge>
+                  <Badge variant="danger">Failed</Badge>
+                  <Link href="#">Read the docs</Link>
+                </div>
+
+                <div className="stack" aria-hidden="true">
+                  <Skeleton style={{ width: "70%" }} />
+                  <Skeleton style={{ width: "45%" }} />
+                </div>
+              </Card>
+
+              <Card aria-labelledby="account-heading">
+                <CardHeader>
+                  <div className="row">
+                    <Avatar size="lg">
+                      <AvatarFallback>MR</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle id="account-heading">Maya Rahman</CardTitle>
+                      <CardDescription>maya@company.com</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <RadioGroup aria-label="Plan" value={plan} onValueChange={(v) => setPlan(v as string)}>
+                  <Radio value="free" label="Free" description="Up to 3 projects and 2 members." />
+                  <Radio value="pro" label="Pro" description="Unlimited projects, roles, and audit logs." />
+                </RadioGroup>
+
+                <Accordion>
+                  <AccordionItem value="billing">
+                    <AccordionTrigger>Who receives invoices?</AccordionTrigger>
+                    <AccordionPanel>Invoices go to the workspace owner, with a copy to billing.</AccordionPanel>
+                  </AccordionItem>
+                  <AccordionItem value="seats">
+                    <AccordionTrigger>What counts as a seat?</AccordionTrigger>
+                    <AccordionPanel>Each person with access counts as one seat. Guests are free.</AccordionPanel>
+                  </AccordionItem>
+                </Accordion>
+
+                <CardFooter>
+                  <AlertDialog>
+                    <AlertDialogTrigger render={<Button variant="danger" size="sm">Delete account</Button>} />
+                    <AlertDialogContent>
+                      <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Your projects and files are removed after 30 days. You can cancel before then.
+                      </AlertDialogDescription>
+                      <AlertDialogFooter>
+                        <AlertDialogClose render={<Button variant="ghost">Keep account</Button>} />
+                        <Button variant="danger">Delete account</Button>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </CardFooter>
+              </Card>
+
+              <ComponentsDemo />
             </ToastProvider>
           </EasyUIProvider>
         </div>

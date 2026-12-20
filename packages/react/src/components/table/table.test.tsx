@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import axe from "axe-core";
+import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import {
   Table,
@@ -42,6 +43,34 @@ describe("Table", () => {
   it("makes the scroll container keyboard focusable", () => {
     render(<Sample />);
     expect(screen.getByRole("region", { name: "Scrollable table" })).toHaveAttribute("tabindex", "0");
+  });
+
+  it("forwards refs and sets data-slot attributes", () => {
+    const tableRef = createRef<HTMLTableElement>();
+    const headRef = createRef<HTMLTableCellElement>();
+    const cellRef = createRef<HTMLTableCellElement>();
+
+    render(
+      <Table ref={tableRef}>
+        <TableHeader>
+          <TableRow>
+            <TableHead ref={headRef}>Col</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell ref={cellRef}>Val</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+
+    expect(tableRef.current).toBeInstanceOf(HTMLTableElement);
+    expect(tableRef.current).toHaveAttribute("data-slot", "table");
+    expect(headRef.current).toBeInstanceOf(HTMLTableCellElement);
+    expect(headRef.current).toHaveAttribute("data-slot", "table-head");
+    expect(cellRef.current).toBeInstanceOf(HTMLTableCellElement);
+    expect(cellRef.current).toHaveAttribute("data-slot", "table-cell");
   });
 
   it("has no axe violations", async () => {

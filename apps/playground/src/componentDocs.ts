@@ -146,4 +146,52 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { name: "sideOffset", type: "number", defaultValue: "6", description: "Distance between trigger and popup, on SelectContent." },
     ],
   },
+  calendar: {
+    anatomy: "Calendar shows a single-month day grid with a labelled header and Previous/Next month buttons.",
+    accessibility: "Each day is a labelled button with the full localized date; the displayed month is announced politely, and out-of-range days are disabled.",
+    api: [
+      { name: "value / onSelect", type: "Date | null / function", defaultValue: "—", description: "Controlled selected date; keep it in state and update via onSelect." },
+      { name: "month / onMonthChange", type: "Date / function", defaultValue: "value or today", description: "Controlled displayed month." },
+      { name: "min / max", type: "Date", defaultValue: "—", description: "Inclusive selectable bounds; out-of-range days and navigation are disabled." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "Disables the whole calendar." },
+    ],
+  },
+  carousel: {
+    anatomy: "Compose Carousel with CarouselContent, a CarouselItem per slide, and Previous/Next buttons. Sliding uses CSS scroll-snap; buttons scroll one viewport width.",
+    accessibility: "The section renders as a labelled region; Previous and Next buttons have accessible names and can be disabled at the track ends.",
+    api: [
+      { name: "label", type: "string", defaultValue: "—", description: "Accessible name for the carousel region." },
+      { name: "contentRef", type: "React.RefObject<HTMLDivElement | null>", defaultValue: "—", description: "Ref to CarouselContent so Previous/Next can scroll it." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "On Previous/Next, disables the button." },
+    ],
+  },
+  "number-input": {
+    anatomy: "NumberInput pairs a native number input with labeled increment and decrement steppers. Inside a Field, it shares the label, description, and error wiring of Input.",
+    accessibility: "The steppers have accessible names and aria-controls; they clamp to min/max and disable at the bounds. The input sets aria-invalid when invalid.",
+    api: [
+      { name: "min / max", type: "number", defaultValue: "—", description: "Bounds; the steppers clamp and disable when reached." },
+      { name: "step", type: "number", defaultValue: "1", description: "Amount each stepper press changes." },
+      { name: "value / defaultValue", type: "number", defaultValue: "0", description: "Controlled value, or the initial value when uncontrolled." },
+      { name: "onValueChange", type: "(value: number | undefined) => void", defaultValue: "—", description: "Clamped value on stepper presses, parsed value on typing." },
+      { name: "invalid", type: "boolean", defaultValue: "Field state or false", description: "Marks the input invalid; can be inherited from Field." },
+    ],
+  },
+  "password-input": {
+    anatomy: "PasswordInput renders a masked input plus a reveal toggle that swaps the input's type, so focus stays on the same element.",
+    accessibility: "The toggle exposes its state with aria-pressed and swaps its accessible name between Show and Hide. Inside a Field, label, description, and error are associated automatically.",
+    api: [
+      { name: "revealLabel", type: "string", defaultValue: '"Show password"', description: "Accessible name for the toggle while the password is masked." },
+      { name: "value / defaultValue", type: "string", defaultValue: "—", description: "Native input value semantics, same as Input." },
+    ],
+  },
+  rating: {
+    anatomy: "Rating renders `max` star buttons as a single radiogroup; stars up to the current value are filled.",
+    accessibility: "The group is a labelled radiogroup with roving focus. ArrowLeft/ArrowRight, Home, and End move the selection; Enter or Space selects the focused star. readOnly disables the stars.",
+    api: [
+      { name: "value / defaultValue", type: "number", defaultValue: "0", description: "Controlled value, or the initial value when uncontrolled." },
+      { name: "onChange", type: "(value: number) => void", defaultValue: "—", description: "Responds to selection changes in both modes." },
+      { name: "max", type: "number", defaultValue: "5", description: "Number of stars." },
+      { name: "readOnly", type: "boolean", defaultValue: "false", description: "Prevents changes; useful for display-only ratings." },
+    ],
+  },
 };

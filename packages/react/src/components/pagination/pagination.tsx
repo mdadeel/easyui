@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { cn } from "../../lib/cn";
 
 export interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "onChange"> {
@@ -11,14 +11,24 @@ export interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "
 }
 
 /** Numbered pages with previous and next. Every control has a name for screen readers. */
-export function Pagination({ page, pageCount, onPageChange, siblings = 1, className, ...props }: PaginationProps) {
+export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
+  { page, pageCount, onPageChange, siblings = 1, className, ...props },
+  ref,
+) {
   const pages = buildRange(page, pageCount, siblings);
   return (
-    <nav aria-label="Pagination" className={cn("eui-pagination", className)} {...props}>
-      <ul className="eui-pagination__list">
+    <nav
+      ref={ref}
+      aria-label="Pagination"
+      data-slot="pagination"
+      className={cn("eui-pagination", className)}
+      {...props}
+    >
+      <ul data-slot="pagination-list" className="eui-pagination__list">
         <li>
           <button
             type="button"
+            data-slot="pagination-previous"
             className="eui-pagination__control"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
@@ -28,13 +38,20 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
         </li>
         {pages.map((p, i) =>
           p === "…" ? (
-            <li key={`gap-${i}`} aria-hidden="true" className="eui-pagination__gap">
+            <li
+              key={`gap-${i}`}
+              aria-hidden="true"
+              data-slot="pagination-gap"
+              className="eui-pagination__gap"
+            >
               …
             </li>
           ) : (
             <li key={p}>
               <button
                 type="button"
+                data-slot="pagination-page"
+                data-active={p === page || undefined}
                 className="eui-pagination__page"
                 aria-label={`Page ${p}`}
                 aria-current={p === page ? "page" : undefined}
@@ -48,6 +65,7 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
         <li>
           <button
             type="button"
+            data-slot="pagination-next"
             className="eui-pagination__control"
             disabled={page >= pageCount}
             onClick={() => onPageChange(page + 1)}
@@ -58,7 +76,8 @@ export function Pagination({ page, pageCount, onPageChange, siblings = 1, classN
       </ul>
     </nav>
   );
-}
+});
+Pagination.displayName = "Pagination";
 
 /** Returns page numbers with "…" gaps, always keeping the first and last page. */
 export function buildRange(page: number, pageCount: number, siblings: number): (number | "…")[] {

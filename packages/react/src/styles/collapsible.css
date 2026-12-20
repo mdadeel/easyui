@@ -19,8 +19,10 @@
   cursor: pointer;
 }
 
-.eui-collapsible__trigger:hover {
-  background-color: var(--eui-color-hover);
+@media (hover: hover) {
+  .eui-collapsible__trigger:hover {
+    background-color: var(--eui-color-hover);
+  }
 }
 
 .eui-collapsible__trigger:focus-visible {
@@ -35,7 +37,7 @@
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform var(--eui-duration-base) var(--eui-easing-out);
+  transition: transform var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-collapsible__trigger[aria-expanded="true"]::after {
@@ -47,7 +49,7 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--eui-color-fg-muted);
-  animation: eui-collapsible-in var(--eui-duration-base) var(--eui-easing-out);
+  animation: eui-collapsible-in var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 @keyframes eui-collapsible-in {

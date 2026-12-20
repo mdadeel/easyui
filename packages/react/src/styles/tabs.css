@@ -31,11 +31,13 @@
   letter-spacing: -0.011em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--eui-duration-fast) var(--eui-easing-out);
+  transition: color var(--eui-duration-fast) var(--eui-ease-out);
 }
 
-.eui-tabs__tab:hover {
-  color: var(--eui-color-fg);
+@media (hover: hover) {
+  .eui-tabs__tab:hover {
+    color: var(--eui-color-fg);
+  }
 }
 
 .eui-tabs__tab[data-active] {
@@ -67,7 +69,7 @@
 
 .eui-tabs__panel {
   padding-top: 16px;
-  animation: eui-tabs-in var(--eui-duration-base) var(--eui-easing-out);
+  animation: eui-tabs-in var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 @keyframes eui-tabs-in {

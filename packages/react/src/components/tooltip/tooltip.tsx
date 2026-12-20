@@ -1,10 +1,12 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import {
   createContext,
+  forwardRef,
   useContext,
   useId,
   useState,
   type ComponentPropsWithoutRef,
+  type ComponentRef,
   type ElementType,
 } from "react";
 import { cn } from "../../lib/cn";
@@ -57,34 +59,44 @@ export function Tooltip({ onOpenChange, open: controlledOpen, defaultOpen, ...pr
   );
 }
 
-export function TooltipTrigger(props: StaticClass<typeof BaseTooltip.Trigger>) {
+export const TooltipTrigger = forwardRef<
+  HTMLButtonElement,
+  StaticClass<typeof BaseTooltip.Trigger>
+>(function TooltipTrigger(props, ref) {
   const ctx = useContext(TooltipContext);
   return (
     <BaseTooltip.Trigger
+      ref={ref}
+      data-slot="tooltip-trigger"
       aria-describedby={ctx?.open ? ctx.popupId : undefined}
       {...props}
     />
   );
-}
+});
+TooltipTrigger.displayName = "TooltipTrigger";
 
-export function TooltipContent({
-  className,
-  sideOffset = 6,
-  side,
-  children,
-  ...props
-}: StaticClass<typeof BaseTooltip.Popup> & {
-  sideOffset?: number;
-  side?: "top" | "bottom" | "left" | "right";
-}) {
+export const TooltipContent = forwardRef<
+  ComponentRef<typeof BaseTooltip.Popup>,
+  StaticClass<typeof BaseTooltip.Popup> & {
+    sideOffset?: number;
+    side?: "top" | "bottom" | "left" | "right";
+  }
+>(function TooltipContent({ className, sideOffset = 6, side, children, ...props }, ref) {
   const root = useEasyUIRoot();
   const ctx = useContext(TooltipContext);
   return (
     <BaseTooltip.Portal container={root ?? undefined}>
-      <BaseTooltip.Positioner className="eui-tooltip__positioner" sideOffset={sideOffset} side={side}>
+      <BaseTooltip.Positioner
+        data-slot="tooltip-positioner"
+        className="eui-tooltip__positioner"
+        sideOffset={sideOffset}
+        side={side}
+      >
         <BaseTooltip.Popup
+          ref={ref}
           id={ctx?.popupId}
           role="tooltip"
+          data-slot="tooltip-content"
           className={cn("eui-tooltip", className)}
           {...props}
         >
@@ -93,4 +105,5 @@ export function TooltipContent({
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
   );
-}
+});
+TooltipContent.displayName = "TooltipContent";

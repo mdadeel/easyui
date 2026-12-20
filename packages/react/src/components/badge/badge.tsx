@@ -1,13 +1,31 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { forwardRef } from "react";
 import { cn } from "../../lib/cn";
 
 export type BadgeVariant = "neutral" | "accent" | "outline" | "danger";
 
-export interface BadgeProps extends ComponentPropsWithoutRef<"span"> {
+export interface BadgeProps extends useRender.ComponentProps<"span"> {
   variant?: BadgeVariant;
 }
 
 /** Small status or count label. Keep the text short: one or two words. */
-export function Badge({ variant = "neutral", className, ...props }: BadgeProps) {
-  return <span className={cn("eui-badge", `eui-badge--${variant}`, className)} {...props} />;
-}
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
+  { variant = "neutral", render, className, ...props },
+  ref,
+) {
+  const defaultProps = {
+    "data-slot": "badge",
+    "data-variant": variant,
+    className: cn("eui-badge", `eui-badge--${variant}`, className),
+  };
+
+  return useRender({
+    defaultTagName: "span",
+    render,
+    ref,
+    props: mergeProps<"span">(defaultProps, props),
+  });
+});
+
+Badge.displayName = "Badge";

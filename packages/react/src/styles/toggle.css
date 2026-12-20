@@ -17,7 +17,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--eui-duration-fast) var(--eui-easing-out), color var(--eui-duration-fast) var(--eui-easing-out);
+  transition: background-color var(--eui-duration-fast) var(--eui-ease-out), color var(--eui-duration-fast) var(--eui-ease-out);
 }
 
 .eui-toggle--sm {
@@ -31,9 +31,11 @@
   color: var(--eui-color-fg);
 }
 
-.eui-toggle:hover:not([data-disabled]) {
-  background-color: var(--eui-color-hover);
-  color: var(--eui-color-fg);
+@media (hover: hover) {
+  .eui-toggle:hover:not([data-disabled]) {
+    background-color: var(--eui-color-hover);
+    color: var(--eui-color-fg);
+  }
 }
 
 .eui-toggle[aria-pressed="true"] {
@@ -73,4 +75,10 @@
 .eui-toggle-group--joined .eui-toggle[aria-pressed="true"] {
   background-color: var(--eui-color-bg);
   box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-toggle {
+    transition: none;
+  }
 }

@@ -12,7 +12,11 @@ describe("Alert", () => {
       </Alert>,
     );
     expect(screen.getByText("Plan limit reached")).toHaveClass("eui-alert__title");
-    expect(screen.getByText("Upgrade to add more projects.").closest(".eui-alert")).toHaveClass("eui-alert--warning");
+    const alertEl = screen.getByText("Upgrade to add more projects.").closest(".eui-alert");
+    expect(alertEl).toHaveClass("eui-alert--warning");
+    expect(alertEl).toHaveAttribute("data-slot", "alert");
+    expect(alertEl).toHaveAttribute("data-variant", "warning");
+    expect(alertEl).toHaveAttribute("data-tone", "warning");
   });
 
   it("has no axe violations", async () => {

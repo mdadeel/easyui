@@ -49,12 +49,14 @@
   box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border-strong);
   cursor: pointer;
   transition:
-    background-color var(--eui-duration-fast) var(--eui-easing-out),
-    box-shadow var(--eui-duration-fast) var(--eui-easing-out);
+    background-color var(--eui-duration-fast) var(--eui-ease-out),
+    box-shadow var(--eui-duration-fast) var(--eui-ease-out);
 }
 
-.eui-checkbox:hover:not(:disabled) {
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-fg-muted);
+@media (hover: hover) {
+  .eui-checkbox:hover:not(:disabled) {
+    box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-fg-muted);
+  }
 }
 
 .eui-checkbox[data-checked],
@@ -92,7 +94,7 @@
   border-radius: var(--eui-radius-full);
   background-color: var(--eui-color-border-strong);
   cursor: pointer;
-  transition: background-color var(--eui-duration-base) var(--eui-easing-out);
+  transition: background-color var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-switch[data-checked] {
@@ -107,7 +109,7 @@
   background-color: var(--eui-color-bg);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   transform: translateX(0);
-  transition: transform var(--eui-duration-base) var(--eui-easing-out);
+  transition: transform var(--eui-duration-normal) var(--eui-ease-emphasized);
 }
 
 .eui-switch[data-checked] .eui-switch__thumb {

@@ -3,7 +3,7 @@
 
 .eui-toast-viewport {
   position: fixed;
-  z-index: 90;
+  z-index: var(--eui-z-toast);
   left: 16px;
   right: 16px;
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -23,20 +23,20 @@
   box-sizing: border-box;
   padding: 12px 12px 12px 14px;
   border-radius: var(--eui-radius-base);
-  background-color: var(--eui-color-bg);
+  background-color: var(--eui-color-surface-floating);
   color: var(--eui-color-fg);
   box-shadow:
-    0 0 0 var(--eui-border-width) var(--eui-color-border),
-    0 8px 24px -8px rgb(0 0 0 / 0.2);
+    0 0 0 var(--eui-border-width) var(--eui-color-border-subtle),
+    var(--eui-shadow-md);
   pointer-events: auto;
   transform: translateY(0);
   transition:
-    transform var(--eui-duration-base) var(--eui-easing-out),
-    opacity var(--eui-duration-base) var(--eui-easing-out);
+    transform var(--eui-duration-normal) var(--eui-ease-emphasized),
+    opacity var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-toast--success {
-  --eui-toast-accent: var(--eui-color-accent);
+  --eui-toast-accent: var(--eui-color-success);
 }
 
 .eui-toast--error {
@@ -96,9 +96,19 @@
   cursor: pointer;
 }
 
-.eui-toast__close:hover {
-  background-color: var(--eui-color-hover);
-  color: var(--eui-color-fg);
+@media (hover: hover) {
+  .eui-toast__close:hover {
+    background-color: var(--eui-color-hover);
+    color: var(--eui-color-fg);
+  }
+}
+
+@media (pointer: coarse) {
+  .eui-toast__close {
+    width: 40px;
+    height: 40px;
+    margin: -8px -8px 0 0;
+  }
 }
 
 .eui-toast__close:focus-visible {
@@ -117,6 +127,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .eui-toast {
-    transition: none;
+    transition: opacity var(--eui-duration-fast) linear;
+  }
+
+  .eui-toast[data-starting-style],
+  .eui-toast[data-ending-style] {
+    transform: none;
   }
 }

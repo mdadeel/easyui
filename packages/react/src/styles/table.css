@@ -48,11 +48,13 @@
 }
 
 .eui-table__body .eui-table__row {
-  transition: background-color var(--eui-duration-fast) var(--eui-easing-out);
+  transition: background-color var(--eui-duration-fast) var(--eui-ease-out);
 }
 
-.eui-table__body .eui-table__row:hover {
-  background-color: var(--eui-color-hover);
+@media (hover: hover) {
+  .eui-table__body .eui-table__row:hover {
+    background-color: var(--eui-color-hover);
+  }
 }
 
 .eui-table__footer {
@@ -66,3 +68,9 @@
 }
 .eui-table-wrap:focus-visible { outline: 2px solid var(--eui-color-ring); outline-offset: 2px; }
 .eui-table__td { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-table__body .eui-table__row {
+    transition: none;
+  }
+}

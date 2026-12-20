@@ -27,6 +27,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       id={id ?? field?.id}
       aria-invalid={isInvalid || undefined}
       aria-describedby={describedBy}
+      data-slot="textarea"
+      data-invalid={isInvalid || undefined}
       className={cn("eui-input", "eui-textarea", className)}
       {...props}
     />

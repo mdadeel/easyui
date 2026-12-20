@@ -32,7 +32,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       id={id ?? field?.id}
       aria-invalid={isInvalid || undefined}
       aria-describedby={describedBy}
+      data-slot="input"
       data-size={size}
+      data-invalid={isInvalid || undefined}
       className={cn("eui-input", `eui-input--${size}`, className)}
       {...props}
     />

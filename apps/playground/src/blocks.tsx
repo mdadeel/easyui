@@ -104,7 +104,7 @@ function AppShell({
                 </Button>
               }
             />
-            <SheetContent side="left" className="shell__sheet">
+            <SheetContent side="left">
               <SheetTitle>Northwind</SheetTitle>
               <SheetDescription>Choose a section.</SheetDescription>
               <NavList

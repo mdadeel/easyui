@@ -1,40 +1,85 @@
-import type { ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { cn } from "../../lib/cn";
 
 /** Wraps the table so wide content scrolls sideways on small screens instead of breaking the layout. */
-export function Table({ className, ...props }: ComponentPropsWithoutRef<"table">) {
-  return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow region must be keyboard scrollable.
-    <div className="eui-table-wrap" role="region" aria-label="Scrollable table" tabIndex={0}>
-      <table className={cn("eui-table", className)} {...props} />
-    </div>
-  );
-}
+export const Table = forwardRef<HTMLTableElement, ComponentPropsWithoutRef<"table">>(
+  function Table({ className, ...props }, ref) {
+    return (
+      <div
+        data-slot="table-container"
+        className="eui-table-wrap"
+        role="region"
+        aria-label="Scrollable table"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow region must be keyboard scrollable.
+        tabIndex={0}
+      >
+        <table ref={ref} data-slot="table" className={cn("eui-table", className)} {...props} />
+      </div>
+    );
+  },
+);
+Table.displayName = "Table";
 
-export function TableHeader({ className, ...props }: ComponentPropsWithoutRef<"thead">) {
-  return <thead className={cn("eui-table__head", className)} {...props} />;
-}
+export const TableHeader = forwardRef<HTMLTableSectionElement, ComponentPropsWithoutRef<"thead">>(
+  function TableHeader({ className, ...props }, ref) {
+    return (
+      <thead ref={ref} data-slot="table-header" className={cn("eui-table__head", className)} {...props} />
+    );
+  },
+);
+TableHeader.displayName = "TableHeader";
 
-export function TableBody({ className, ...props }: ComponentPropsWithoutRef<"tbody">) {
-  return <tbody className={cn("eui-table__body", className)} {...props} />;
-}
+export const TableBody = forwardRef<HTMLTableSectionElement, ComponentPropsWithoutRef<"tbody">>(
+  function TableBody({ className, ...props }, ref) {
+    return (
+      <tbody ref={ref} data-slot="table-body" className={cn("eui-table__body", className)} {...props} />
+    );
+  },
+);
+TableBody.displayName = "TableBody";
 
-export function TableFooter({ className, ...props }: ComponentPropsWithoutRef<"tfoot">) {
-  return <tfoot className={cn("eui-table__footer", className)} {...props} />;
-}
+export const TableFooter = forwardRef<HTMLTableSectionElement, ComponentPropsWithoutRef<"tfoot">>(
+  function TableFooter({ className, ...props }, ref) {
+    return (
+      <tfoot ref={ref} data-slot="table-footer" className={cn("eui-table__footer", className)} {...props} />
+    );
+  },
+);
+TableFooter.displayName = "TableFooter";
 
-export function TableRow({ className, ...props }: ComponentPropsWithoutRef<"tr">) {
-  return <tr className={cn("eui-table__row", className)} {...props} />;
-}
+export const TableRow = forwardRef<HTMLTableRowElement, ComponentPropsWithoutRef<"tr">>(
+  function TableRow({ className, ...props }, ref) {
+    return <tr ref={ref} data-slot="table-row" className={cn("eui-table__row", className)} {...props} />;
+  },
+);
+TableRow.displayName = "TableRow";
 
-export function TableHead({ className, ...props }: ComponentPropsWithoutRef<"th">) {
-  return <th scope="col" className={cn("eui-table__th", className)} {...props} />;
-}
+export const TableHead = forwardRef<HTMLTableCellElement, ComponentPropsWithoutRef<"th">>(
+  function TableHead({ className, ...props }, ref) {
+    return (
+      <th ref={ref} scope="col" data-slot="table-head" className={cn("eui-table__th", className)} {...props} />
+    );
+  },
+);
+TableHead.displayName = "TableHead";
 
-export function TableCell({ className, ...props }: ComponentPropsWithoutRef<"td">) {
-  return <td className={cn("eui-table__td", className)} {...props} />;
-}
+export const TableCell = forwardRef<HTMLTableCellElement, ComponentPropsWithoutRef<"td">>(
+  function TableCell({ className, ...props }, ref) {
+    return <td ref={ref} data-slot="table-cell" className={cn("eui-table__td", className)} {...props} />;
+  },
+);
+TableCell.displayName = "TableCell";
 
-export function TableCaption({ className, ...props }: ComponentPropsWithoutRef<"caption">) {
-  return <caption className={cn("eui-table__caption", className)} {...props} />;
-}
+export const TableCaption = forwardRef<HTMLTableCaptionElement, ComponentPropsWithoutRef<"caption">>(
+  function TableCaption({ className, ...props }, ref) {
+    return (
+      <caption
+        ref={ref}
+        data-slot="table-caption"
+        className={cn("eui-table__caption", className)}
+        {...props}
+      />
+    );
+  },
+);
+TableCaption.displayName = "TableCaption";

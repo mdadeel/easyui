@@ -33,9 +33,11 @@
   font-weight: 500;
 }
 
-.eui-pagination__page:hover:not([aria-current="page"]),
-.eui-pagination__control:hover:not(:disabled) {
-  background-color: var(--eui-color-hover);
+@media (hover: hover) {
+  .eui-pagination__page:hover:not([aria-current="page"]),
+  .eui-pagination__control:hover:not(:disabled) {
+    background-color: var(--eui-color-hover);
+  }
 }
 
 .eui-pagination__page[aria-current="page"] {

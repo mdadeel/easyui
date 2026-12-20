@@ -1,50 +1,100 @@
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
-import { useId, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
+import {
+  forwardRef,
+  useId,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
+import { useFieldContext } from "../field/field";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
   className?: string;
 };
 
+export interface RadioGroupProps extends StaticClass<typeof BaseRadioGroup> {
+  /** Marks the radio group invalid. Inside a Field, this is inherited. */
+  invalid?: boolean;
+}
+
 /**
  * Group of radios where exactly one value is chosen. Arrow keys move the
  * selection, as the ARIA radio pattern requires.
  */
-export function RadioGroup({ className, ...props }: StaticClass<typeof BaseRadioGroup>) {
-  return <BaseRadioGroup className={cn("eui-radio-group", className)} {...props} />;
-}
+export const RadioGroup = forwardRef<ComponentRef<typeof BaseRadioGroup>, RadioGroupProps>(
+  function RadioGroup({ invalid, className, id, ...props }, ref) {
+    const field = useFieldContext();
+    const isInvalid = invalid ?? field?.invalid ?? false;
+    const describedBy =
+      [props["aria-describedby"], field?.descriptionId, field?.errorId].filter(Boolean).join(" ") ||
+      undefined;
+
+    return (
+      <BaseRadioGroup
+        ref={ref}
+        id={id ?? field?.id}
+        data-slot="radio-group"
+        data-invalid={isInvalid || undefined}
+        className={cn("eui-radio-group", className)}
+        {...props}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedBy}
+      />
+    );
+  },
+);
+
+RadioGroup.displayName = "RadioGroup";
 
 export interface RadioProps extends StaticClass<typeof BaseRadio.Root> {
   label?: ReactNode;
   description?: ReactNode;
 }
 
-/** One option inside a RadioGroup. Give each one a unique `value`. */
-export function Radio({ label, description, className, id, ...props }: RadioProps) {
+/**
+ * One option inside a RadioGroup. Give each one a unique `value`.
+ * `className` styles the outer `.eui-choice` container, matching `Checkbox` and `Switch`.
+ */
+export const Radio = forwardRef<ComponentRef<typeof BaseRadio.Root>, RadioProps>(function Radio(
+  { label, description, className, id, ...props },
+  ref,
+) {
   const generated = useId().replace(/:/g, "");
   const radioId = id ?? `eui-radio-${generated}`;
   const descriptionId = `${radioId}-description`;
-  const describedBy = [props["aria-describedby"], description ? descriptionId : undefined].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [props["aria-describedby"], description ? descriptionId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
-    <div className="eui-choice">
+    <div data-slot="choice" className={cn("eui-choice", className)}>
       <BaseRadio.Root
+        ref={ref}
         id={radioId}
-        className={cn("eui-radio", className)}
+        data-slot="radio"
+        className="eui-radio"
         {...props}
         aria-describedby={describedBy}
       >
-        <BaseRadio.Indicator className="eui-radio__indicator" />
+        <BaseRadio.Indicator data-slot="radio-indicator" className="eui-radio__indicator" />
       </BaseRadio.Root>
       {label || description ? (
-        <div className="eui-choice__text">
+        <div data-slot="choice-text" className="eui-choice__text">
           {label ? (
-            <label htmlFor={radioId} className="eui-choice__label">
+            <label data-slot="choice-label" htmlFor={radioId} className="eui-choice__label">
               {label}
             </label>
           ) : null}
           {description ? (
-            <p id={descriptionId} className="eui-choice__description">
+            <p
+              id={descriptionId}
+              data-slot="choice-description"
+              className="eui-choice__description"
+            >
               {description}
             </p>
           ) : null}
@@ -52,4 +102,6 @@ export function Radio({ label, description, className, id, ...props }: RadioProp
       ) : null}
     </div>
   );
-}
+});
+
+Radio.displayName = "Radio";

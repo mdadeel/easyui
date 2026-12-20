@@ -1,5 +1,10 @@
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ElementType,
+} from "react";
 import { cn } from "../../lib/cn";
 
 type StaticClass<T extends ElementType> = Omit<ComponentPropsWithoutRef<T>, "className"> & {
@@ -22,14 +27,47 @@ export interface AvatarProps extends StaticClass<typeof BaseAvatar.Root> {
  *   <AvatarFallback>{initials(user.name)}</AvatarFallback>
  * </Avatar>
  */
-export function Avatar({ size = "md", className, ...props }: AvatarProps) {
-  return <BaseAvatar.Root className={cn("eui-avatar", `eui-avatar--${size}`, className)} {...props} />;
-}
+export const Avatar = forwardRef<ComponentRef<typeof BaseAvatar.Root>, AvatarProps>(
+  function Avatar({ size = "md", className, ...props }, ref) {
+    return (
+      <BaseAvatar.Root
+        ref={ref}
+        data-slot="avatar"
+        data-size={size}
+        className={cn("eui-avatar", `eui-avatar--${size}`, className)}
+        {...props}
+      />
+    );
+  },
+);
+Avatar.displayName = "Avatar";
 
-export function AvatarImage({ className, ...props }: StaticClass<typeof BaseAvatar.Image>) {
-  return <BaseAvatar.Image className={cn("eui-avatar__image", className)} {...props} />;
-}
+export const AvatarImage = forwardRef<
+  ComponentRef<typeof BaseAvatar.Image>,
+  StaticClass<typeof BaseAvatar.Image>
+>(function AvatarImage({ className, ...props }, ref) {
+  return (
+    <BaseAvatar.Image
+      ref={ref}
+      data-slot="avatar-image"
+      className={cn("eui-avatar__image", className)}
+      {...props}
+    />
+  );
+});
+AvatarImage.displayName = "AvatarImage";
 
-export function AvatarFallback({ className, ...props }: StaticClass<typeof BaseAvatar.Fallback>) {
-  return <BaseAvatar.Fallback className={cn("eui-avatar__fallback", className)} {...props} />;
-}
+export const AvatarFallback = forwardRef<
+  ComponentRef<typeof BaseAvatar.Fallback>,
+  StaticClass<typeof BaseAvatar.Fallback>
+>(function AvatarFallback({ className, ...props }, ref) {
+  return (
+    <BaseAvatar.Fallback
+      ref={ref}
+      data-slot="avatar-fallback"
+      className={cn("eui-avatar__fallback", className)}
+      {...props}
+    />
+  );
+});
+AvatarFallback.displayName = "AvatarFallback";

@@ -5,9 +5,9 @@
 .eui-sheet__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 70;
-  background-color: rgb(0 0 0 / 0.4);
-  transition: opacity var(--eui-duration-base) var(--eui-easing-out);
+  z-index: var(--eui-z-modal);
+  background-color: rgb(0 0 0 / 0.45);
+  transition: opacity var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-sheet__backdrop[data-starting-style],
@@ -19,19 +19,21 @@
   --eui-sheet-size: min(380px, 88vw);
 
   position: fixed;
-  z-index: 80;
+  z-index: var(--eui-z-modal);
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-sizing: border-box;
   padding: 20px;
   overflow-y: auto;
-  background-color: var(--eui-color-bg);
+  background-color: var(--eui-color-surface-overlay);
   color: var(--eui-color-fg);
-  box-shadow: 0 0 0 var(--eui-border-width) var(--eui-color-border), 0 24px 48px -12px rgb(0 0 0 / 0.25);
+  box-shadow:
+    0 0 0 var(--eui-border-width) var(--eui-color-border-subtle),
+    var(--eui-shadow-lg);
   transition:
-    transform var(--eui-duration-base) var(--eui-easing-out),
-    opacity var(--eui-duration-base) var(--eui-easing-out);
+    transform var(--eui-duration-normal) var(--eui-ease-emphasized),
+    opacity var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-sheet--right {
@@ -81,6 +83,16 @@
 @media (prefers-reduced-motion: reduce) {
   .eui-sheet,
   .eui-sheet__backdrop {
-    transition: none;
+    transition: opacity var(--eui-duration-fast) linear;
+  }
+
+  .eui-sheet--right[data-starting-style],
+  .eui-sheet--right[data-ending-style],
+  .eui-sheet--left[data-starting-style],
+  .eui-sheet--left[data-ending-style],
+  .eui-sheet--bottom[data-starting-style],
+  .eui-sheet--bottom[data-ending-style] {
+    opacity: 0;
+    transform: none;
   }
 }

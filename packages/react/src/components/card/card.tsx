@@ -1,39 +1,85 @@
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ElementType,
+  type JSX,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
 
 /** Surface for grouping related content. A hairline ring instead of a heavy shadow. */
-export function Card({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={cn("eui-card", className)} {...props} />;
-}
+export const Card = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function Card({ className, ...props }, ref) {
+    return <div ref={ref} data-slot="card" className={cn("eui-card", className)} {...props} />;
+  },
+);
+Card.displayName = "Card";
 
-export function CardHeader({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={cn("eui-card__header", className)} {...props} />;
-}
+export const CardHeader = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function CardHeader({ className, ...props }, ref) {
+    return (
+      <div ref={ref} data-slot="card-header" className={cn("eui-card__header", className)} {...props} />
+    );
+  },
+);
+CardHeader.displayName = "CardHeader";
 
-export function CardTitle({
-  className,
-  as: Heading = "h3",
-  ...props
-}: ComponentPropsWithoutRef<"h3"> & { as?: ElementType }) {
-  return <Heading className={cn("eui-card__title", className)} {...props} />;
-}
+export type CardTitleProps = useRender.ComponentProps<"h3"> & {
+  as?: ElementType;
+};
 
-export function CardDescription({ className, ...props }: ComponentPropsWithoutRef<"p">) {
-  return <p className={cn("eui-card__description", className)} {...props} />;
-}
+export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
+  function CardTitle({ render, as, className, ...props }, ref) {
+    const CustomTag = as && typeof as !== "string" ? as : undefined;
+    return useRender({
+      defaultTagName: typeof as === "string" ? (as as keyof JSX.IntrinsicElements) : "h3",
+      render: render ?? (CustomTag ? <CustomTag /> : undefined),
+      ref,
+      props: mergeProps<"h3">(
+        {
+          className: cn("eui-card__title", className),
+          ...({ "data-slot": "card-title" } as Record<string, unknown>),
+        },
+        props,
+      ),
+    });
+  },
+);
+CardTitle.displayName = "CardTitle";
 
-export function CardContent({ className, ...props }: ComponentPropsWithoutRef<"div">) {
-  return <div className={cn("eui-card__content", className)} {...props} />;
-}
+export const CardDescription = forwardRef<HTMLParagraphElement, ComponentPropsWithoutRef<"p">>(
+  function CardDescription({ className, ...props }, ref) {
+    return (
+      <p
+        ref={ref}
+        data-slot="card-description"
+        className={cn("eui-card__description", className)}
+        {...props}
+      />
+    );
+  },
+);
+CardDescription.displayName = "CardDescription";
 
-export function CardFooter({
-  className,
-  children,
-  ...props
-}: ComponentPropsWithoutRef<"div"> & { children?: ReactNode }) {
+export const CardContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function CardContent({ className, ...props }, ref) {
+    return (
+      <div ref={ref} data-slot="card-content" className={cn("eui-card__content", className)} {...props} />
+    );
+  },
+);
+CardContent.displayName = "CardContent";
+
+export const CardFooter = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<"div"> & { children?: ReactNode }
+>(function CardFooter({ className, children, ...props }, ref) {
   return (
-    <div className={cn("eui-card__footer", className)} {...props}>
+    <div ref={ref} data-slot="card-footer" className={cn("eui-card__footer", className)} {...props}>
       {children}
     </div>
   );
-}
+});
+CardFooter.displayName = "CardFooter";

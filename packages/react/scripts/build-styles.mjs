@@ -48,6 +48,11 @@ const parts = [
   path.join(pkgRoot, "src", "styles", "aspect-ratio.css"),
   path.join(pkgRoot, "src", "styles", "table.css"),
   path.join(pkgRoot, "src", "styles", "empty.css"),
+  path.join(pkgRoot, "src", "styles", "calendar.css"),
+  path.join(pkgRoot, "src", "styles", "carousel.css"),
+  path.join(pkgRoot, "src", "styles", "number-input.css"),
+  path.join(pkgRoot, "src", "styles", "password-input.css"),
+  path.join(pkgRoot, "src", "styles", "rating.css"),
 ];
 
 const css = parts

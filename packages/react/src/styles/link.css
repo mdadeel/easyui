@@ -8,7 +8,7 @@
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   border-radius: var(--eui-radius-sm);
-  transition: text-decoration-color var(--eui-duration-fast) var(--eui-easing-out);
+  transition: text-decoration-color var(--eui-duration-fast) var(--eui-ease-out);
 }
 
 .eui-link--always {
@@ -19,20 +19,28 @@
   text-decoration-line: none;
 }
 
-.eui-link--hover:hover {
-  text-decoration-line: underline;
-  text-decoration-color: currentColor;
-}
-
 .eui-link--none {
   text-decoration-line: none;
 }
 
-.eui-link:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .eui-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .eui-link--hover:hover {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
 }
 
 .eui-link:focus-visible {
   outline: 2px solid var(--eui-color-ring);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eui-link {
+    transition: none;
+  }
 }

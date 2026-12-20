@@ -27,10 +27,12 @@
   border-radius: var(--eui-radius-sm);
 }
 
-.eui-breadcrumb__link:hover {
-  color: var(--eui-color-fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .eui-breadcrumb__link:hover {
+    color: var(--eui-color-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .eui-breadcrumb__link:focus-visible {

@@ -1,0 +1,59 @@
+/* Rating. Stars sit inline; filled uses currentColor, empty uses currentColor with low opacity. */
+
+.eui-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: default;
+}
+
+.eui-rating[data-readonly] {
+  cursor: default;
+}
+
+.eui-rating__star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--eui-color-fg-muted);
+  cursor: pointer;
+  transition: color var(--eui-duration-fast) var(--eui-ease-out);
+}
+
+@media (hover: hover) {
+  .eui-rating:not([data-readonly]) .eui-rating__star:hover {
+    color: var(--eui-color-accent);
+  }
+}
+
+.eui-rating__star:focus-visible {
+  outline: 2px solid var(--eui-color-ring);
+  outline-offset: 2px;
+  border-radius: var(--eui-radius-sm);
+}
+
+.eui-rating__star[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.eui-rating__star--filled {
+  color: var(--eui-color-accent);
+}
+
+.eui-rating__star-icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* RTL: stars flow right-to-left visually but keep logical order */
+.eui-rating[dir="rtl"] {
+  direction: rtl;
+}

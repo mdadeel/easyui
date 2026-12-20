@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "stitch": {
+    "projectId": "10822222190796958636",
+    "referenceScreen": {
+      "id": "node_10715994155996827283",
+      "route": "/blocks/",
+      "title": "Blocks — App Shell Patterns",
+      "deviceType": "DESKTOP",
+      "extractedAt": "2026-12-20T12:12:40.978Z"
+    },
+    "referenceScreens": [
+      {
+        "id": "node_8409613519729441117",
+        "route": "/",
+        "title": "Discover — Component Collection",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-20T12:12:25.115Z"
+      },
+      {
+        "id": "node_10443585822436903812",
+        "route": "/components/calendar/",
+        "title": "Component Detail — Calendar",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-20T12:12:30.564Z"
+      },
+      {
+        "id": "node_14949213075470133321",
+        "route": "/playground/",
+        "title": "Playground — Theme Editor",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-20T12:12:35.980Z"
+      },
+      {
+        "id": "node_10715994155996827283",
+        "route": "/blocks/",
+        "title": "Blocks — App Shell Patterns",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-20T12:12:40.978Z"
+      }
+    ]
+  }
+}

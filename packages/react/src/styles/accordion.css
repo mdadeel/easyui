@@ -49,7 +49,7 @@
 .eui-accordion__chevron {
   flex: none;
   color: var(--eui-color-fg-muted);
-  transition: transform var(--eui-duration-base) var(--eui-easing-out);
+  transition: transform var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 .eui-accordion__trigger[aria-expanded="true"] .eui-accordion__chevron {
@@ -61,7 +61,7 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--eui-color-fg-muted);
-  animation: eui-accordion-in var(--eui-duration-base) var(--eui-easing-out);
+  animation: eui-accordion-in var(--eui-duration-normal) var(--eui-ease-out);
 }
 
 @keyframes eui-accordion-in {

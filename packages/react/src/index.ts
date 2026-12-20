@@ -172,6 +172,27 @@ export {
 export { Empty } from "./components/empty/empty";
 export type { EmptyProps } from "./components/empty/empty";
 
+export { Calendar } from "./components/calendar/calendar";
+export type { CalendarProps } from "./components/calendar/calendar";
+
+export {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "./components/carousel/carousel";
+export type { CarouselProps } from "./components/carousel/carousel";
+
+export { NumberInput } from "./components/number-input/number-input";
+export type { NumberInputProps } from "./components/number-input/number-input";
+
+export { PasswordInput } from "./components/password-input/password-input";
+export type { PasswordInputProps } from "./components/password-input/password-input";
+
+export { Rating } from "./components/rating/rating";
+export type { RatingProps } from "./components/rating/rating";
+
 export {
   contrastRatio,
   getAccentPalette,
