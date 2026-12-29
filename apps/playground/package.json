@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @easyui/react run build && vite",
+    "dev:remote": "pnpm --filter @easyui/react run build && vite --mode remote",
     "build": "pnpm --filter @easyui/react run build && tsc --noEmit && vite build && node scripts/seo.mjs",
     "preview": "vite preview",
+    "preview:remote": "vite preview --mode remote",
     "typecheck": "tsc --noEmit",
     "test": "vitest run && node --test scripts/seo.test.mjs scripts/scroll.test.mjs scripts/worker.test.mjs",
     "lint": "eslint ."
