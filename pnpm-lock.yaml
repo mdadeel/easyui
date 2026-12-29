@@ -68,10 +68,10 @@ importers:
       '@base-ui/react':
         specifier: ^1.8.0
         version: 1.8.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+    devDependencies:
       '@easyui/tokens':
         specifier: workspace:*
         version: link:../tokens
-    devDependencies:
       '@eslint/js':
         specifier: ^9.39.5
         version: 9.39.5
