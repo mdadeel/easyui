@@ -32,7 +32,13 @@ const sourceUrl = (item: Item) => item.category === "Patterns" ? "https://github
 
 function CopyButton({ text }: { text: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
-  useEffect(() => { setStatus("idle"); }, [text]);
+  // Reset the status when the copied text changes, during render rather than in
+  // an effect (https://react.dev/learn/you-might-not-need-an-effect).
+  const [prevText, setPrevText] = useState(text);
+  if (text !== prevText) {
+    setPrevText(text);
+    setStatus("idle");
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -83,6 +89,7 @@ function GalleryCard({ item, saved, onSave }: { item: Item; saved: boolean; onSa
   const Example = examples[`./examples/${item.id}.tsx`].default;
   const size = item.size ?? "default";
   return <Dialog open={open} onOpenChange={setOpen}>
+    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- The whole card opens the dialog by click or Enter/Space; it holds its own Save button, so it cannot be a <button>. */}
     <article className="gallery-card" data-kind={item.category === "Patterns" ? "pattern" : "component"} data-size={size} tabIndex={0} aria-label={`${item.title} — open details`} onClick={() => { setView("code"); setOpen(true); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("code"); setOpen(true); } }}>
       <div className={`card-stage stage-${item.id}`}>
         <div className="stage-content" role="region" aria-label={`${item.title} live preview`}>
