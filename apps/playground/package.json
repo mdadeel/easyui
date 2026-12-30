@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @easyui/react run build && vite",
+    "dev:remote": "pnpm --filter @easyui/react run build && vite --mode remote",
     "build": "pnpm --filter @easyui/react run build && tsc --noEmit && vite build && node scripts/seo.mjs",
     "preview": "vite preview",
+    "preview:remote": "vite preview --mode remote",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run && node --test scripts/seo.test.mjs scripts/scroll.test.mjs scripts/worker.test.mjs"
+    "test": "vitest run && node --test scripts/seo.test.mjs scripts/scroll.test.mjs scripts/worker.test.mjs",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@easyui/react": "workspace:*",
@@ -19,6 +22,7 @@
     "react-dom": "^19"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -26,8 +30,13 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
     "jsdom": "^30.1.2",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.1",
     "vite": "^8.3.4",
     "vitest": "^5.0.3"
   }

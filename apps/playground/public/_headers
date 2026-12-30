@@ -1,0 +1,9 @@
+# Cloudflare Workers static assets: response headers for every asset.
+# A full script/style CSP is not set yet: the pages carry inline JSON-LD and
+# React style attributes, so add one only after testing on a preview deployment.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'

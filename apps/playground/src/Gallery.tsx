@@ -32,7 +32,13 @@ const sourceUrl = (item: Item) => item.category === "Patterns" ? "https://github
 
 function CopyButton({ text }: { text: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
-  useEffect(() => { setStatus("idle"); }, [text]);
+  // Reset the status when the copied text changes, during render rather than in
+  // an effect (https://react.dev/learn/you-might-not-need-an-effect).
+  const [prevText, setPrevText] = useState(text);
+  if (text !== prevText) {
+    setPrevText(text);
+    setStatus("idle");
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -83,6 +89,7 @@ function GalleryCard({ item, saved, onSave }: { item: Item; saved: boolean; onSa
   const Example = examples[`./examples/${item.id}.tsx`].default;
   const size = item.size ?? "default";
   return <Dialog open={open} onOpenChange={setOpen}>
+    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- The whole card opens the dialog by click or Enter/Space; it holds its own Save button, so it cannot be a <button>. */}
     <article className="gallery-card" data-kind={item.category === "Patterns" ? "pattern" : "component"} data-size={size} tabIndex={0} aria-label={`${item.title} — open details`} onClick={() => { setView("code"); setOpen(true); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("code"); setOpen(true); } }}>
       <div className={`card-stage stage-${item.id}`}>
         <div className="stage-content" role="region" aria-label={`${item.title} live preview`}>
@@ -155,7 +162,7 @@ function Detail({ item, theme }: { item: Item; theme: PreviewTheme }) {
 function GettingStarted() {
   const setup = `git clone https://github.com/mdadeel/easyui.git\ncd easyui\npnpm install\npnpm dev`;
   const usage = `import "@easyui/react/styles.css";\nimport { EasyUIProvider, Button } from "@easyui/react";\n\nexport function App() {\n  return (\n    <EasyUIProvider accent="#315f49" radius="md" theme="light">\n      <Button>Get started</Button>\n    </EasyUIProvider>\n  );\n}`;
-  return <div className="discovery"><SiteHeader/><main className="detail-page guide-page"><nav className="detail-breadcrumb" aria-label="Breadcrumb"><a href="/">Discover</a><Icon name="chevron" size={13}/><b>Get started</b></nav><h1>Get started with easyui.</h1><p className="detail-lede">Everything you need to explore the library and use its components in this workspace.</p><section className="detail-section"><h2>1. Run the workspace</h2><p>EasyUI is a pnpm monorepo. Clone the repository, install dependencies, and start the playground. Node 20.19 or newer is required.</p><div className="guide-code"><CopyButton text={setup}/><pre tabIndex={0}><code>{setup}</code></pre></div></section><section className="detail-section"><h2>2. Add components</h2><p>The playground consumes <code>@easyui/react</code> as a workspace dependency. Import the stylesheet once and wrap your UI in the provider to customize the theme.</p><div className="guide-code"><CopyButton text={usage}/><pre tabIndex={0}><code>{usage}</code></pre></div><p>This repository currently documents workspace usage; check the package's distribution before installing it in an external project.</p></section><section className="detail-section"><h2>3. Find your next component</h2><p>Browse live examples, inspect their exact source, or experiment with the theme controls.</p><div className="guide-links"><a href="/">Explore components →</a><a href="/playground/">Open playground →</a><a href="https://github.com/mdadeel/easyui" target="_blank" rel="noreferrer">Read the repository ↗</a></div></section></main></div>;
+  return <div className="discovery"><SiteHeader/><main className="detail-page guide-page"><nav className="detail-breadcrumb" aria-label="Breadcrumb"><a href="/">Discover</a><Icon name="chevron" size={13}/><b>Get started</b></nav><h1>Get started with easyui.</h1><p className="detail-lede">Everything you need to explore the library and use its components in this workspace.</p><section className="detail-section"><h2>1. Run the workspace</h2><p>EasyUI is a pnpm monorepo. Clone the repository, install dependencies, and start the playground. Node 22.22.2+, 24.15+ or 26+ is required.</p><div className="guide-code"><CopyButton text={setup}/><pre tabIndex={0}><code>{setup}</code></pre></div></section><section className="detail-section"><h2>2. Add components</h2><p>The playground consumes <code>@easyui/react</code> as a workspace dependency. Import the stylesheet once and wrap your UI in the provider to customize the theme.</p><div className="guide-code"><CopyButton text={usage}/><pre tabIndex={0}><code>{usage}</code></pre></div><p>This repository currently documents workspace usage; check the package's distribution before installing it in an external project.</p></section><section className="detail-section"><h2>3. Find your next component</h2><p>Browse live examples, inspect their exact source, or experiment with the theme controls.</p><div className="guide-links"><a href="/">Explore components →</a><a href="/playground/">Open playground →</a><a href="https://github.com/mdadeel/easyui" target="_blank" rel="noreferrer">Read the repository ↗</a></div></section></main></div>;
 }
 
 export function Gallery() {
